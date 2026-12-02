@@ -1,0 +1,147 @@
+{
+ "title": "Starfall Protocol",
+ "description": "Sci-fi trailer: braams, war drums, risers, impacts, space bed \u2014 built from synthesized orchestra",
+ "genre": "Cinematic Sci-Fi Trailer",
+ "bpm": 90,
+ "swing": 0.0,
+ "key": "D",
+ "scale": "harmonic_minor",
+ "bars": 16,
+ "seed": 31,
+ "progression": [
+  "Dm",
+  "Bb",
+  "Gm",
+  "A"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "space",
+   "type": "ambience",
+   "fx": "space_ambience",
+   "to_bar": 8,
+   "gain": 0.8
+  },
+  {
+   "name": "telemetry",
+   "type": "fx",
+   "fx": "telemetry",
+   "params": {
+    "seconds": 8
+   },
+   "at": [
+    [
+     1,
+     0
+    ]
+   ],
+   "gain": 0.5
+  },
+  {
+   "name": "braams",
+   "type": "chords",
+   "instrument": "brass",
+   "octave": 2,
+   "rhythm": "X...............",
+   "vel": 1.0,
+   "voicing": "close",
+   "drive": 2.5,
+   "reverb": 0.6,
+   "gain": 1.1
+  },
+  {
+   "name": "riser",
+   "type": "fx",
+   "fx": "riser",
+   "params": {
+    "seconds": 5.3
+   },
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.7
+  },
+  {
+   "name": "impacts",
+   "type": "fx",
+   "fx": "impact",
+   "at": [
+    [
+     9,
+     0
+    ],
+    [
+     13,
+     0
+    ]
+   ],
+   "gain": 1.0
+  },
+  {
+   "name": "war_drums",
+   "type": "drums",
+   "kit": "space",
+   "from_bar": 9,
+   "pattern": {
+    "tomlo": "x..x..x...x..x..",
+    "tom": "......x.......x.",
+    "kick": "x.......x.......",
+    "crash": "x..............."
+   },
+   "gain": 1.0,
+   "reverb": 0.4
+  },
+  {
+   "name": "strings",
+   "type": "arp",
+   "instrument": "pluck",
+   "rate": 16,
+   "mode": "updown",
+   "octaves": 1,
+   "octave": 4,
+   "vel": 0.6,
+   "from_bar": 9,
+   "gain": 0.55,
+   "reverb": 0.4
+  },
+  {
+   "name": "choir",
+   "type": "chords",
+   "instrument": "vox",
+   "octave": 4,
+   "rhythm": "sustain",
+   "vel": 0.6,
+   "from_bar": 13,
+   "reverb": 0.7,
+   "gain": 0.6
+  },
+  {
+   "name": "warp",
+   "type": "fx",
+   "fx": "warp",
+   "params": {
+    "seconds": 3.0
+   },
+   "at": [
+    [
+     17,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.6
+  }
+ ],
+ "master": {
+  "reverb_seconds": 4.0,
+  "reverb_damp": 4500,
+  "shimmer": true,
+  "glue": 1.6
+ },
+ "tail": 4
+}

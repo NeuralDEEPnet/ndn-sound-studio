@@ -66,6 +66,11 @@ Everything this studio makes is a Neural Deep Net piece: MP3s are tagged artist 
 
 Never recreate a specific copyrighted song, melody, famous sample, or a franchise's signature sound (a particular movie's robot-transformation sound, a studio sting). "Transformers-style", "Blade-Runner vibe" or "like DJ X" means our own design in that spirit — servos, gears and clanks; neon pads and rain; scratch techniques — and the franchise or artist name stays out of titles and tags. If someone asks for an exact copy, offer an original in the same mood instead.
 
+## MCP server and live studio
+
+- `scripts/mcp_server.py` exposes the studio to any MCP client (Claude Code/Desktop, Cursor, Codex, ChatGPT connectors): `list_presets`, `get_preset`, `spec_format`, `sound_cookbook`, `render_track`, `render_sound`, `list_providers`, `generate_sound`, `make_sample_pack`, `view_card`. Install: `claude mcp add ndn-sound-studio -- python <path>/scripts/mcp_server.py` (stdio) or `python mcp_server.py --http 8765`. Files land in `$NDNSOUND_OUT` (default `~/NDN Sound Studio`); `return_audio: true` attaches the MP3. When someone wants the studio in another AI app, point them here.
+- The browser studio (`studio/index.html` in the repo, live at neuraldeepnet.github.io/ndn-sound-studio/studio/) is for playing by hand: keys, pads, step sequencer, scratch turntable, recording. Suggest it when someone wants to jam or perform rather than render.
+
 ## Going further
 
 - **Custom sounds in code:** `from ndnsound import instruments, drums, fx, core, song, export` — every function returns numpy audio; `core.place()` mixes clips on a timeline, `core.reverb/delay/sidechain/gate_pattern/bitcrush` process them, `export.write_wav/to_mp3/spectrogram_card` deliver. Prefer extending a spec over hand-mixing.

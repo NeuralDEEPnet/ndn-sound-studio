@@ -1,0 +1,127 @@
+{
+ "title": "Liquid Circuit",
+ "description": "Liquid drum & bass: two-step breaks at 174, rolling reese, rhodes chords, airy choir topline",
+ "genre": "Liquid Drum & Bass",
+ "bpm": 174,
+ "swing": 0.0,
+ "key": "F",
+ "scale": "minor",
+ "bars": 24,
+ "seed": 4,
+ "progression": [
+  "Fm9",
+  "Dbmaj7",
+  "Ebsus2",
+  "Cm7"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "pads",
+   "type": "chords",
+   "instrument": "pad",
+   "params": {
+    "color": "space"
+   },
+   "rhythm": "sustain",
+   "vel": 0.6,
+   "reverb": 0.5,
+   "gain": 0.8
+  },
+  {
+   "name": "rhodes",
+   "type": "chords",
+   "instrument": "epiano",
+   "octave": 4,
+   "rhythm": "x.....x.......x.",
+   "vel": 0.6,
+   "from_bar": 5,
+   "reverb": 0.35,
+   "chorus": 0.3,
+   "gain": 0.65
+  },
+  {
+   "name": "riser",
+   "type": "fx",
+   "fx": "riser",
+   "params": {
+    "seconds": 5.2
+   },
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.5
+  },
+  {
+   "name": "breaks",
+   "type": "drums",
+   "kit": "trap",
+   "from_bar": 9,
+   "pattern": {
+    "kick": "x.........x.....|x.......x.x.....",
+    "snare": "....X.......X...",
+    "hat": "..x...x...x...xg",
+    "shaker": "x.x.x.x.x.x.x.x.",
+    "rim": "......g......g.."
+   },
+   "fill": {
+    "snare": "....X.......X.xx"
+   },
+   "fill_every": 8,
+   "gain": 1.35,
+   "reverb": 0.08
+  },
+  {
+   "name": "reese",
+   "type": "bass",
+   "instrument": "reese",
+   "octave": 1,
+   "from_bar": 9,
+   "pattern": "x.......x.x.....",
+   "gain": 1.1
+  },
+  {
+   "name": "impact",
+   "type": "fx",
+   "fx": "impact",
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "gain": 0.8
+  },
+  {
+   "name": "vocal",
+   "type": "melody",
+   "instrument": "vox",
+   "from_bar": 13,
+   "generate": {
+    "range": [
+     "C5",
+     "C6"
+    ],
+    "density": 0.2,
+    "motif_bars": 4,
+    "seed": 9
+   },
+   "reverb": 0.6,
+   "delay": 0.3,
+   "pan": 0.3,
+   "gain": 0.5,
+   "params": {
+    "vowel": "oo"
+   }
+  }
+ ],
+ "master": {
+  "reverb_seconds": 3.0,
+  "delay_time": 0.75,
+  "glue": 1.5
+ }
+}

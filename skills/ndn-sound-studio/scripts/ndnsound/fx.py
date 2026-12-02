@@ -26,7 +26,19 @@ def scratch_source(kind="ahh"):
         return sum(ins.brass(m, 0.5, 0.95) for m in (57, 61, 64, 69))
     if kind == "stab":
         return sum(ins.lead(m, 0.4, 0.9) for m in (57, 60, 64))
-    raise ValueError(kind)
+    if kind == "yeah":  # eh -> ah glide, the classic hype shout (synthesized)
+        a = ins.vox(note_to_midi("G4"), 0.12, 0.95, vowel="eh")[: n_samples(0.12)]
+        b = ins.vox(note_to_midi("E4"), 0.45, 0.95, vowel="ah")
+        k = n_samples(0.03)
+        return np.concatenate([a[:-k], a[-k:] * np.linspace(1, 0, k) + b[:k] * np.linspace(0, 1, k), b[k:]])
+    if kind == "breakbeat":  # kick + snare chop
+        from . import drums as dr
+        k, s = dr.kick("boombap"), dr.snare("boombap")
+        out = np.zeros(n_samples(0.6))
+        out[:len(k)] += k
+        out[n_samples(0.28):n_samples(0.28) + len(s)] += s[: len(out) - n_samples(0.28)]
+        return out
+    raise ValueError(f"source must be ahh, fresh, horn, stab, yeah or breakbeat — got {kind!r}")
 
 
 _STYLES = ("baby", "chirp", "transformer", "flare", "tear", "stab", "crab", "scribble")

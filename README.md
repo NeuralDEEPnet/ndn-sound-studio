@@ -8,6 +8,10 @@ It ships as a **Claude skill**: you say "make me a cyberpunk lofi beat with scra
 
 Created and maintained by **[Neural Deep Network Ltd](https://neuraldeep.net)** · Malta / Dublin.
 
+## 🎹 Live studio in your browser
+
+**[Open the live studio →](https://neuraldeepnet.github.io/ndn-sound-studio/studio/)** It has a grand piano and 6 more instruments you can play from your computer keyboard, 16 drum and FX pads (including a fresh mech transformation on every hit), a 16-step beat machine with chord progressions and swing, and a scratch turntable you drag by hand, with a crossfader and auto baby/chirp/transformer/flare moves. It also records your session. It runs on plain Web Audio, with no install and no samples.
+
 ## 🎧 Demos
 
 ▶ **[Listen in the browser](https://neuraldeepnet.github.io/ndn-sound-studio/)**, or open the files in [`examples/`](examples/):
@@ -20,8 +24,30 @@ Created and maintained by **[Neural Deep Network Ltd](https://neuraldeep.net)** 
 | [Neo-Tokyo Drive](examples/neo_tokyo_drive.mp3) | Cyberpunk synthwave: sidechained plucks, neon pads, reese, hirajoshi lead | 112 BPM · F# |
 | [Mech Uprising](examples/mech_uprising.mp3) | Robot-transformation trailer beat: servos, clanks, impact drop, brass, glitch | 140 BPM · E phrygian |
 | [Orbital Drift](examples/orbital_drift.mp3) | Deep-space ambient: shimmer pads, glass bells, telemetry, warp into a soft pulse | 72 BPM · D dorian |
+| [Liquid Circuit](examples/liquid_circuit.mp3) | Liquid drum & bass: two-step breaks, rolling reese, rhodes, choir | 174 BPM · F minor |
+| [Drift Phonk](examples/drift_phonk.mp3) | Phonk: cowbell melody, crushed 808s, vox stabs, rolling hats | 140 BPM · C# phrygian |
+| [Night Drive 2087](examples/night_drive_2087.mp3) | Outrun synthwave: octave bass, gated snare, neon lead & arps | 100 BPM · A minor |
+| [Starfall Protocol](examples/starfall_protocol.mp3) | Sci-fi trailer: braams, war drums, riser → impact, choir | 90 BPM · D harmonic minor |
+| [Late Night Jazz Bytes](examples/late_night_jazz_bytes.mp3) | Chillhop jazz: rhodes ii–V–I, upright bass, piano solo, vinyl | 84 BPM · C dorian |
 
 <p align="center"><img src="examples/neon_rain.png" alt="Neon Rain spectrogram card" width="90%"></p>
+
+## 🤖 MCP server: use the studio from any AI app
+
+```bash
+pip install -r requirements.txt "mcp"
+claude mcp add ndn-sound-studio -- python /path/to/ndn-sound-studio/skills/ndn-sound-studio/scripts/mcp_server.py
+# or, for any client that speaks streamable HTTP:
+python skills/ndn-sound-studio/scripts/mcp_server.py --http 8765     # http://127.0.0.1:8765/mcp
+```
+
+Tools: `list_presets` · `get_preset` · `spec_format` · `sound_cookbook` · `render_track` · `render_sound` · `list_providers` · `generate_sound` · `make_sample_pack` · `view_card`. Renders land in `~/NDN Sound Studio` (or `$NDNSOUND_OUT`), and `return_audio: true` sends the MP3 straight back to the chat.
+
+Claude Desktop / Cursor config:
+```json
+{"mcpServers": {"ndn-sound-studio": {"command": "python", "args": ["/path/to/skills/ndn-sound-studio/scripts/mcp_server.py"],
+  "env": {"ELEVENLABS_API_KEY": "optional — your own key for generate_sound"}}}}
+```
 
 ## Install
 
@@ -78,7 +104,7 @@ AI-generated layers follow the licence terms of the provider you use.
 
 | Module | Sounds |
 |---|---|
-| `instruments.py` | `piano` (inharmonic partials, 1–3 detuned strings, two-stage decay, hammer knock, soundboard), `epiano`, `bell`, `pad` (neon / space / warm), `pluck`, `lead`, `808`, `reese`, `sub`, `brass`, `vox` (formant choir) |
+| `instruments.py` | `piano` (physical model tuned by a classifier-guided search: inharmonic partials, beating unison strings, two-stage decay, felt hammer, convolved soundboard, room), `upright`, `cowbell`, `epiano`, `bell`, `pad` (neon / space / warm), `pluck`, `lead`, `808`, `reese`, `sub`, `brass`, `vox` (formant choir) |
 | `drums.py` | kick, snare, clap, hats, open hat, rim, toms, crash, shaker, glitch perc, in four kits: **boombap · trap · cyber · space** |
 | `fx.py` | **scratch** (baby, chirp, transformer, flare, tear, stab, crab, scribble on a turntable model), **mech transform** (servos, gear ratchets, metal clanks, hydraulics, lock impact), robot blips, lasers (zap, blaster, charge, beam), riser/downlifter, impact, warp jump, telemetry, space ambience, neon rain, glitch, tape stop |
 | `song.py` | JSON track spec → arranged, auto gain-staged, sidechained, reverb/delay-bussed, mastered stereo mix and stems. Includes voice-led chords, arps, and a motif melody generator that lands chord tones on strong beats |
@@ -100,6 +126,10 @@ Write your own tracks with the spec format in [`skills/ndn-sound-studio/referenc
   "master": {"lofi": 0.4, "vinyl": 0.3}
 }
 ```
+
+## How we tuned the piano
+
+The grand piano is a physical model with 22 parameters: string inharmonicity, hammer hardness and strike position, unison detune, prompt and aftersound decay, soundboard body and room. We searched that space with the AudioSet audio classifier (MIT AST) as the judge, scoring how strongly it hears *Piano* and how little it hears *guitar / plucked string / mallet*. On held-out music the search never saw, the share of "piano" went from 0.3–30% to 69–81% (ballad 0.03 → 0.81, fast runs 0.30 → 0.69, bass octaves 0.003 → 0.78, jazz comping 0.006 → 0.77). The winning settings match real pianos: a darker felt hammer, long two-stage decay, real beating between strings, and a heavy wooden soundboard.
 
 ## How we test it
 

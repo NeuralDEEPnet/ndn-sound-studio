@@ -53,7 +53,11 @@ def main():
                     help="add a sound generated from this prompt via your connected API (repeatable)")
     ap.add_argument("--ai-seconds", type=float, default=3.0)
     ap.add_argument("--provider", default="auto")
-    a = ap.parse_args()
+    build_pack(ap.parse_args())
+
+
+def build_pack(a):
+    """a: namespace with theme, out, zip, seed, ai, ai_seconds, provider. Returns summary dict."""
     th = THEMES[a.theme]
     root = os.path.join(a.out, f"NDN_{a.theme}_pack")
     shutil.rmtree(root, ignore_errors=True)
@@ -107,7 +111,7 @@ def main():
 
     with open(os.path.join(root, "README.txt"), "w") as f:
         f.write(f"NEURAL DEEP NET SOUND STUDIO — {a.theme.upper()} PACK\n")
-        f.write(f"designed by Neural Deep Net · neuraldeep.net\n\n")
+        f.write("designed by Neural Deep Net · neuraldeep.net\n\n")
         f.write(f"Tempo {spec['bpm']} BPM · Key {spec.get('key')} {spec.get('scale')}\n")
         f.write("All sounds are synthesized from scratch by the NDN Sound Studio engine —\n")
         f.write("no third-party samples. Royalty-free for your productions.\n")
@@ -118,9 +122,12 @@ def main():
         for p in files:
             f.write(os.path.relpath(p, root) + "\n")
     print(f"✓ {len(files)} files in {root}")
+    z = None
     if a.zip:
         z = shutil.make_archive(root, "zip", root)
         print("✓ zip:", z)
+    return {"folder": root, "zip": z, "files": files, "cover": os.path.join(root, "cover.png"),
+            "bpm": spec["bpm"], "key": f"{spec.get('key')} {spec.get('scale')}"}
 
 
 if __name__ == "__main__":

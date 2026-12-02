@@ -1,0 +1,104 @@
+{
+ "title": "Night Drive 2087",
+ "description": "Outrun synthwave: 8th-note octave bass, big gated snare, neon lead and arps",
+ "genre": "Synthwave / Outrun",
+ "bpm": 100,
+ "swing": 0.0,
+ "key": "A",
+ "scale": "minor",
+ "bars": 16,
+ "seed": 21,
+ "progression": [
+  "Am",
+  "F",
+  "C",
+  "G"
+ ],
+ "bars_per_chord": 1,
+ "tracks": [
+  {
+   "name": "pads",
+   "type": "chords",
+   "instrument": "pad",
+   "params": {
+    "color": "neon"
+   },
+   "rhythm": "sustain",
+   "vel": 0.7,
+   "chorus": 0.5,
+   "reverb": 0.4,
+   "sidechain": 0.4,
+   "gain": 0.85
+  },
+  {
+   "name": "bass",
+   "type": "bass",
+   "instrument": "pluck",
+   "octave": 2,
+   "pattern": "x.x.x.x.x.x.x.x.",
+   "notes": [
+    0,
+    12
+   ],
+   "gain": 0.9,
+   "sidechain": 0.3
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "cyber",
+   "from_bar": 3,
+   "pattern": {
+    "kick": "x...x...x...x...",
+    "snare": "....X.......X...",
+    "hat": "x.x.x.x.x.x.x.x.",
+    "tomhi": "",
+    "crash": "x..............."
+   },
+   "fill": {
+    "tomhi": "..........x.x...",
+    "tomlo": "..............xx"
+   },
+   "fill_every": 4,
+   "gain": 0.95,
+   "reverb": 0.35
+  },
+  {
+   "name": "arp",
+   "type": "arp",
+   "instrument": "pluck",
+   "rate": 16,
+   "mode": "up",
+   "octaves": 2,
+   "octave": 5,
+   "vel": 0.55,
+   "from_bar": 5,
+   "delay": 0.4,
+   "gain": 0.5,
+   "pan": -0.25
+  },
+  {
+   "name": "lead",
+   "type": "melody",
+   "instrument": "lead",
+   "from_bar": 9,
+   "generate": {
+    "range": [
+     "A4",
+     "A5"
+    ],
+    "density": 0.35,
+    "motif_bars": 2,
+    "seed": 5
+   },
+   "delay": 0.35,
+   "reverb": 0.35,
+   "gain": 0.7
+  }
+ ],
+ "master": {
+  "reverb_seconds": 2.2,
+  "delay_time": 0.75,
+  "glue": 1.5
+ }
+}

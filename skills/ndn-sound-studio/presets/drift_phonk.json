@@ -1,0 +1,115 @@
+{
+ "title": "Drift Phonk",
+ "description": "Phonk: cowbell melody, crushed 808s, Memphis-style vox chops, rolling hats",
+ "genre": "Phonk",
+ "bpm": 140,
+ "swing": 0.0,
+ "key": "C#",
+ "scale": "phrygian",
+ "bars": 16,
+ "seed": 13,
+ "progression": [
+  "C#m",
+  "C#m",
+  "D",
+  "C#m"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "cowbell",
+   "type": "melody",
+   "instrument": "cowbell",
+   "generate": {
+    "range": [
+     "C#5",
+     "C#6"
+    ],
+    "density": 0.55,
+    "motif_bars": 1,
+    "seed": 3
+   },
+   "gain": 1.0,
+   "reverb": 0.15,
+   "delay": 0.15
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "trap",
+   "from_bar": 3,
+   "pattern": {
+    "kick": "x.....x...x.....|x.....x.x.....x.",
+    "clap": "....x.......x...",
+    "hat": "x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.x.x.x.x.xxxxxxxx",
+    "ohat": "..............x."
+   },
+   "gain": 1.0
+  },
+  {
+   "name": "808",
+   "type": "bass",
+   "instrument": "808",
+   "octave": 1,
+   "from_bar": 3,
+   "pattern": "x.....x...x.....",
+   "notes": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "params": {
+    "distort": 3.0
+   },
+   "gain": 0.95
+  },
+  {
+   "name": "vox",
+   "type": "fx",
+   "fx": "scratch",
+   "params": {
+    "style": "stab",
+    "source": "yeah",
+    "beats": 1
+   },
+   "at": [
+    [
+     2,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     14,
+     3
+    ]
+   ],
+   "gain": 0.6,
+   "crush": 8
+  },
+  {
+   "name": "bright",
+   "type": "chords",
+   "instrument": "pad",
+   "params": {
+    "color": "warm"
+   },
+   "rhythm": "sustain",
+   "vel": 0.5,
+   "from_bar": 9,
+   "gain": 0.5,
+   "sidechain": 0.5
+  }
+ ],
+ "master": {
+  "lofi": 0.35,
+  "glue": 2.0
+ }
+}

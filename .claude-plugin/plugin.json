@@ -1,6 +1,6 @@
 {
   "name": "ndn-sound-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Neural Deep Net Sound Studio — original, royalty-free music and sound design (piano, beats, 808s, DJ scratches, cyberpunk, mech transformations, space) rendered to WAV/MP3 by a pure-Python synth engine.",
   "author": { "name": "Neural Deep Network Ltd", "url": "https://neuraldeep.net" },
   "homepage": "https://github.com/NeuralDEEPnet/ndn-sound-studio",

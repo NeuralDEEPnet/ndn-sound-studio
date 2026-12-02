@@ -21,7 +21,7 @@ A track is one JSON file. `render.py my_track.json -o out/` turns it into a mixe
 | `auto_gain` | bool | Auto gain-staging (default true). Leave on |
 | `loop` | bool | Seamless loop: length is exactly `bars`, the ring-out tail is folded onto the start, no edge fades, no tape stop. Use for game/menu music and sample-pack loops |
 
-Chord names: root `A–G` + optional `#`/`b` + quality, optional slash bass. Qualities: `"" m 7 maj7 m7 9 m9 maj9 m11 add9 madd9 sus2 sus4 dim dim7 m7b5 aug 6 m6 5`. Examples: `Am9`, `Fmaj7`, `C#m`, `G7`, `C/E`.
+Chord names: root `A–G` + optional `#`/`b` + quality, optional slash bass. Qualities: `"" m 7 maj7 m7 9 m9 maj9 m11 m13 13 maj13 7b9 7#9 7sus4 add9 madd9 m6/9 sus2 sus4 dim dim7 m7b5 aug 6 m6 5`. Examples: `Am9`, `Fmaj7`, `C#m`, `G7`, `C/E`.
 
 ## Patterns
 
@@ -49,10 +49,10 @@ Every track accepts: `name`, `gain` (relative, 1.0 = auto-levelled target), `pan
 | `neural` (alias `audio`) | A sound from a connected text-to-audio API: `prompt`, `provider` (default auto, or top-level `provider`), `seconds`, `kind` sfx · music, `seed`, `options` (e.g. `{"model": "…"}`). Placement: `at`, `end_on`, `repeat_every` (bars), `fit_bars` (loop/trim to N bars), `semitones` (repitch). Auto-levelled as `fx` unless `role` says otherwise (e.g. `"role": "ambience"`) |
 | `sample` | The person's own file: `file` (any format ffmpeg reads; relative to the spec), same placement fields as `neural` |
 
-Instruments: `sampler` (params: `file` or `prompt` + `provider`/`seconds`/`seed`, `root` note the sound plays at, `oneshot`, `release` — pitches any sound across the keyboard), `piano` (params: bright, pedal), `epiano`/`rhodes` (tremolo), `bell`, `pad` (color: neon · space · warm), `pluck` (reso), `lead` (vibrato), `808` (distort), `reese`, `sub`, `brass`/`horn`, `vox`/`choir` (vowel: ah · oo · eh · oh).
+Instruments: `sampler` (params: `file` or `prompt` + `provider`/`seconds`/`seed`, `root` note the sound plays at, `oneshot`, `release` — pitches any sound across the keyboard), `piano` (params: bright, pedal), `epiano`/`rhodes` (tremolo), `bell`, `pad` (color: neon · space · warm), `pluck` (reso), `lead` (vibrato), `808` (distort), `reese`, `sub`, `upright`/`bass` (jazz upright), `cowbell` (phonk, decay), `brass`/`horn`, `vox`/`choir` (vowel: ah · oo · eh · oh).
 
 FX names and params:
-- `scratch` — style: baby · chirp · transformer · flare · tear · stab · crab · scribble; bpm; beats; source: ahh · fresh · horn · stab; seed; intensity
+- `scratch` — style: baby · chirp · transformer · flare · tear · stab · crab · scribble; bpm; beats; source: ahh · fresh · yeah · horn · stab · breakbeat; seed; intensity
 - `scratch_routine` — bpm, styles [list], beats_each, source
 - `transform` / `mech_transform` — seconds, seed, direction up (vehicle→robot) · down, heavy 0–1.5
 - `robot_blips` — seconds, seed

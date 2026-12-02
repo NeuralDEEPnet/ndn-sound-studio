@@ -4,6 +4,7 @@ that includes its own release tail. Keep tails natural — the sequencer overlap
 from __future__ import annotations
 
 import numpy as np
+from scipy import signal as sps
 from .core import (SR, n_samples, midi_to_hz, adsr, exp_decay, sine, saw, square,
                    supersaw, noise, filt, drive, triangle)
 
@@ -24,62 +25,72 @@ def _cached(fn):
 # --------------------------------------------------------------------------
 # Acoustic grand piano — physically-inspired additive model
 # --------------------------------------------------------------------------
+# Tuned by a classifier-guided search (AudioSet AST "Piano" score) over this physical
+# model: darker hammer, long two-stage decay, real unison beating, heavy soundboard, a little room.
+PIANO_PARAMS = {"sus": 2.1235, "tilt": 2.0154, "fc0": 2249.508, "fcv": 5466.5806, "B": 1.1538, "strike": 0.189, "comb_floor": 0.522, "prompt": 0.331, "ds": 0.1553, "t2m": 5.6346, "ar": 0.3348, "det": 1.7719, "atk": 0.0372, "atk_t": 0.0547, "att_ms": 2.7001, "knock": 0.6384, "thump": 0.8923, "body": 0.5845, "body_len": 0.258, "body_lp": 1341.8888, "room": 0.0404, "rel": 0.3809}
+_ROOM_IR = None
+
+
 @_cached
 def piano(midi, dur, vel=0.8, bright=1.0, pedal=False):
-    """Grand piano: inharmonic partials, 1-3 detuned strings per key, two-stage
-    decay (prompt + aftersound), hammer-position comb, felt knock, wooden
-    soundboard body, damper release."""
+    """Grand piano: inharmonic partials, 1-3 detuned strings per key with their own
+    decays (beating, double decay), hammer-position comb, felt hammer low-pass,
+    upper-partial attack sparkle, key knock and thump, a convolved wooden soundboard,
+    a small room, and dampers. `bright` scales the hammer hardness, `pedal` lifts dampers."""
+    global _ROOM_IR
+    P = PIANO_PARAMS
     f0 = float(midi_to_hz(midi))
-    rel = 0.12 if not pedal else 1.2
+    rel = P["rel"] if not pedal else 1.6
     if midi >= 89:
         rel = 1.5  # top octave has no dampers
-    base_t60 = float(np.clip(12 * 2 ** (-(midi - 36) / 20), 0.9, 16))
-    total = min(dur, base_t60) + rel + 0.05
+    base = float(np.clip(12 * 2 ** (-(midi - 36) / 20), 0.9, 16)) * P["sus"]
+    total = min(dur, base) + rel + 0.05
     n = n_samples(total)
     t = np.arange(n) / SR
-    B = 4e-5 * 2 ** ((midi - 48) / 14)
-    strike = 0.118
+    B = 4e-5 * 2 ** ((midi - 48) / 14) * P["B"]
     strings = 3 if midi > 52 else 2 if midi > 33 else 1
     detunes = {1: [0.0], 2: [-0.25, 0.25], 3: [-0.45, 0.05, 0.4]}[strings]
     out = np.zeros(n)
-    kmax = int(min(48, (SR * 0.4) / f0))
     rng = np.random.default_rng(midi)
-    tilt = 1.7 - 0.7 * vel * bright          # harder hit -> brighter spectrum
-    for k in range(1, kmax + 1):
+    tilt = P["tilt"] - 0.7 * vel * bright
+    fc = P["fc0"] + P["fcv"] * vel * bright
+    for k in range(1, int(min(60, SR * 0.4 / f0)) + 1):
         fk = f0 * k * np.sqrt(1 + B * k * k)
         if fk > SR * 0.42:
             break
-        amp = (0.25 + abs(np.sin(np.pi * k * strike))) / k ** tilt
-        amp *= 1 / (1 + (fk / (1500 + 4500 * vel * bright)) ** 2)   # felt hammer low-pass
+        amp = (P["comb_floor"] + abs(np.sin(np.pi * k * P["strike"]))) / k ** tilt
+        amp *= 1 / (1 + (fk / fc) ** 2)
         if amp < 1e-5:
             continue
-        t1 = base_t60 * 0.28 / (1 + 0.55 * (k - 1) * (1 + fk / 4000))
-        t2 = t1 * 3.0
+        t1 = base * P["prompt"] / (1 + P["ds"] * (k - 1) * (1 + fk / 4000))
+        t2 = t1 * P["t2m"]
         part = np.zeros(n)
         for j, c in enumerate(detunes):
-            # each string decays slightly differently -> natural beating/double decay
-            env = 0.75 * np.exp(-t / (t1 * (1 + 0.15 * j)) * 6.9) + 0.25 * np.exp(-t / t2 * 6.9)
-            part += np.sin(2 * np.pi * fk * 2 ** (c / 1200) * t + rng.random() * 6.28) * env
+            env = (1 - P["ar"]) * np.exp(-t / (t1 * (1 + 0.15 * j)) * 6.9) + P["ar"] * np.exp(-t / t2 * 6.9)
+            part += np.sin(2 * np.pi * fk * 2 ** (c * P["det"] / 1200) * t + rng.random() * 6.28) * env
+        if fk > 1200:
+            part += np.sin(2 * np.pi * fk * t) * np.exp(-t / P["atk_t"]) * P["atk"] * len(detunes)
         out += part * amp / len(detunes)
-    # damper
     g = n_samples(min(dur, total))
     if g < n:
         out[g:] *= np.exp(-np.arange(n - g) / (rel * SR) * 6.9)
-    # attack: felt compresses for a few ms
-    a = n_samples(0.002 + 0.005 * (1 - vel))
+    a = n_samples(P["att_ms"] / 1000 * (1.5 - vel))
     out[:a] *= np.linspace(0, 1, a) ** 0.7
-    # hammer knock + key thump
-    hn = n_samples(0.06)
-    knock = filt(noise(hn, rng), "bp", 900 + 1800 * vel, 0.8) * exp_decay(hn, 0.035) * 0.35 * vel
-    thump = filt(noise(hn, rng), "lp", 180) * exp_decay(hn, 0.05) * 0.5 * vel
+    hn = n_samples(0.08)
+    knock = filt(noise(hn, rng), "bp", 900 + 1800 * vel, 0.8) * exp_decay(hn, 0.035) * 0.35 * vel * P["knock"]
+    thump = filt(noise(hn, rng), "lp", 160) * exp_decay(hn, 0.06) * 0.5 * vel * P["thump"]
     out[:hn] += knock + thump
-    # soundboard: short woody body resonance
-    bn = n_samples(0.09)
-    body = filt(filt(noise(bn, np.random.default_rng(99)), "lp", 1800), "hp", 90) * exp_decay(bn, 0.09)
+    bn = n_samples(P["body_len"])
+    body = filt(filt(noise(bn, np.random.default_rng(99)), "lp", P["body_lp"]), "hp", 80) * exp_decay(bn, P["body_len"])
     body /= np.sqrt(np.sum(body ** 2))
-    out = out * 0.75 + np.convolve(out, body)[:n] * 0.25
-    out = filt(out, "lp", 1800 + 7000 * vel * bright, 0.6)
-    return out * (0.35 + 0.65 * vel) * 0.6
+    out = out * (1 - P["body"]) + sps.fftconvolve(out, body)[:n] * P["body"] * 1.5
+    if P["room"] > 0:
+        if _ROOM_IR is None:
+            from .core import make_ir
+            _ROOM_IR = make_ir(1.6, 5000, 0.02)[:, 0]
+        out = out * (1 - P["room"] * 0.5) + sps.fftconvolve(out, _ROOM_IR)[:n] * P["room"]
+    peak = np.max(np.abs(out)) or 1.0
+    return out / peak * (0.35 + 0.65 * vel) * 0.55
 
 
 # --------------------------------------------------------------------------
@@ -234,6 +245,33 @@ def vox(midi, dur, vel=0.8, vowel="ah"):
     return out * adsr(n, 0.04, 0.2, 0.85, 0.15, gate=dur) * 0.7 * vel
 
 
+@_cached
+def cowbell(midi, dur, vel=0.85, decay=0.35):
+    """808-style cowbell, pitched — the phonk melody voice."""
+    f = float(midi_to_hz(midi))
+    n = n_samples(decay + 0.05)
+    t = np.arange(n) / SR
+    x = square(f, n, 0.5) + 0.8 * square(f * 1.48, n, 0.5)
+    x = filt(filt(x, "bp", f * 2.2, 1.6), "hp", 400)
+    env = np.exp(-t * 60) * 0.6 + np.exp(-t / decay * 4) * 0.4
+    return drive(x * env, 1.6) * vel * 0.35
+
+
+@_cached
+def upright(midi, dur, vel=0.8):
+    """Upright jazz bass: thumb pluck, woody body, short finger noise."""
+    f0 = float(midi_to_hz(midi))
+    n = n_samples(min(dur, 1.6) + 0.12)
+    t = np.arange(n) / SR
+    x = sum(np.sin(2 * np.pi * f0 * k * t) * np.exp(-t * (2.5 + 3.5 * k)) / k ** 1.4 for k in range(1, 9))
+    pluck = filt(noise(n_samples(0.015)), "bp", 900, 1.0) * np.linspace(1, 0, n_samples(0.015)) * 0.3
+    x[:len(pluck)] += pluck
+    g = n_samples(min(dur, 1.6))
+    if g < n:
+        x[g:] *= np.exp(-np.arange(n - g) / (0.05 * SR))
+    return filt(x, "lp", 1800) * vel * 0.7
+
+
 # --------------------------------------------------------------------------
 # Sampler — play ANY sound chromatically: your own file, or one generated from
 # a text prompt through a connected API (see neural.py)
@@ -275,7 +313,7 @@ def sampler(midi, dur, vel=0.8, file=None, prompt=None, provider="auto", root="C
 
 
 INSTRUMENTS = {
-    "sampler": sampler,
+    "sampler": sampler, "cowbell": cowbell, "upright": upright, "bass": upright,
     "piano": piano, "epiano": epiano, "rhodes": epiano, "bell": bell, "pad": pad,
     "pluck": pluck, "lead": lead, "808": bass808, "bass808": bass808, "reese": reese,
     "sub": sub, "brass": brass, "horn": brass, "vox": vox, "choir": vox,

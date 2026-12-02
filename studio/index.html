@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>NDN Sound Studio · Live</title>
+<meta name="description" content="Neural Deep Net Sound Studio — play piano, drum pads, a 16-step beat sequencer and a real scratch turntable in your browser.">
+<style>
+:root{--bg:#05060a;--panel:#0c0e18;--line:#1d2140;--cyan:#00e5ff;--violet:#a78bfa;--lime:#f0ff4a;--pink:#ff3df2;--txt:#e5e7eb;--mute:#7b8099}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a0b3d 0,transparent 60%),var(--bg);color:var(--txt);font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:3px;font-size:18px}.logo b{color:var(--cyan)}
+.logo small{display:block;font-size:10px;letter-spacing:6px;color:var(--violet);font-weight:600}
+header .sp{flex:1}
+button,select,input{font:inherit;color:var(--txt)}
+.btn{background:#121528;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;transition:.1s}
+.btn:hover{border-color:var(--cyan)}.btn.on{background:var(--cyan);color:#000;border-color:var(--cyan)}
+.btn.rec.on{background:#ff2d55;border-color:#ff2d55;color:#fff}
+select{background:#121528;border:1px solid var(--line);border-radius:8px;padding:7px}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:14px;max-width:1400px;margin:auto}
+.card{background:linear-gradient(180deg,#0e1120,#0a0c16);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:4px;color:var(--violet);text-transform:uppercase}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+label.k{font-size:11px;color:var(--mute)}
+input[type=range]{accent-color:var(--cyan);width:110px}
+#scope{width:100%;height:90px;display:block;border-radius:10px;background:#04050a}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w4{grid-column:span 4}.w7{grid-column:span 7}.w5{grid-column:span 5}
+@media(max-width:980px){.w8,.w4,.w7,.w5{grid-column:span 12}}
+/* keyboard */
+.keys{position:relative;height:150px;display:flex;touch-action:none}
+.wk{flex:1;background:linear-gradient(#f4f6ff,#cfd5ea);border:1px solid #0a0c16;border-radius:0 0 7px 7px;position:relative;color:#556;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.wk.down{background:linear-gradient(#bff8ff,var(--cyan))}
+.bk{position:absolute;top:0;width:4.2%;height:62%;background:linear-gradient(#22263d,#05060a);border-radius:0 0 5px 5px;z-index:2;border:1px solid #000;color:#889;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.bk.down{background:linear-gradient(var(--violet),#4c1d95)}
+/* pads */
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;touch-action:manipulation}
+.pad{aspect-ratio:1.25;border-radius:12px;border:1px solid var(--line);background:radial-gradient(circle at 30% 20%,#1b1f3a,#0b0d18);display:flex;flex-direction:column;justify-content:space-between;padding:8px;cursor:pointer;font-size:11px}
+.pad b{font-size:12px;letter-spacing:1px}.pad i{font-style:normal;color:var(--mute);font-size:10px}
+.pad.fx{background:radial-gradient(circle at 30% 20%,#2a1446,#0b0d18)}
+.pad.hit{box-shadow:0 0 0 2px var(--cyan),0 0 24px var(--cyan);transform:scale(.97)}
+/* sequencer */
+.seq{display:grid;grid-template-columns:70px repeat(16,1fr);gap:4px;align-items:center}
+.seq .lane{font-size:11px;color:var(--mute)}
+.step{height:26px;border-radius:5px;background:#121528;border:1px solid var(--line);cursor:pointer}
+.step:nth-child(17n+2),.step:nth-child(17n+6),.step:nth-child(17n+10),.step:nth-child(17n+14){background:#171b33}
+.step.on{background:var(--cyan)!important;box-shadow:0 0 10px var(--cyan)}
+.step.acc.on{background:var(--lime)!important;box-shadow:0 0 10px var(--lime)}
+.step.now{outline:2px solid var(--pink)}
+/* turntable */
+.tt{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#platter{width:210px;height:210px;border-radius:50%;touch-action:none;cursor:grab;background:#000}
+.fader{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:#121528;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;letter-spacing:2px}
+.fader.open{background:var(--lime);color:#000}
+.hint{font-size:11px;color:var(--mute);line-height:1.5}
+footer{text-align:center;color:var(--mute);font-size:11px;padding:20px}
+footer a{color:var(--cyan)}
+#start{position:fixed;inset:0;background:rgba(5,6,10,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:9}
+#start h1{margin:0;letter-spacing:6px;font-size:28px;text-align:center}#start h1 b{color:var(--cyan)}
+#start p{color:var(--mute);max-width:520px;text-align:center;line-height:1.6;padding:0 20px}
+#start .btn{font-size:16px;padding:14px 26px;background:var(--cyan);color:#000;border:none;letter-spacing:3px}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>NEURAL DEEP NET<br><b>SOUND STUDIO</b></h1>
+  <p>Grand piano, drum pads, a 16-step beat machine and a real scratch turntable. Every sound is synthesized live in your browser — no samples.</p>
+  <button class="btn" id="go">ENTER THE STUDIO</button>
+</div>
+
+<header>
+  <div class="logo">NEURAL DEEP <b>NET</b><small>SOUND STUDIO · LIVE</small></div>
+  <div class="sp"></div>
+  <label class="k">KIT</label>
+  <select id="kit"><option>boombap</option><option>trap</option><option>cyber</option><option>space</option></select>
+  <label class="k">VOL</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8">
+  <label class="k">REVERB</label><input type="range" id="rev" min="0" max="1" step="0.01" value="0.25">
+  <button class="btn" id="lofi">LOFI</button>
+  <button class="btn rec" id="rec">● REC</button>
+</header>
+
+<main>
+  <section class="card w12"><canvas id="scope"></canvas></section>
+
+  <section class="card w8">
+    <h2>Keys</h2>
+    <div class="row">
+      <select id="inst">
+        <option value="piano">Grand Piano</option><option value="epiano">Electric Piano</option>
+        <option value="pad">Neon Pad</option><option value="pluck">Cyber Pluck</option>
+        <option value="bell">Glass Bell</option><option value="lead">Neon Lead</option><option value="808">808 Bass</option>
+      </select>
+      <button class="btn" id="octDown">OCT −</button><span id="octLbl" class="k">C3</span><button class="btn" id="octUp">OCT +</button>
+      <button class="btn" id="sustain">SUSTAIN</button>
+      <span class="hint">Play with your keyboard: A W S E D F T G Y H U J K · Z/X octave · Space = sustain</span>
+    </div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section class="card w4">
+    <h2>Pads</h2>
+    <div class="pads" id="pads"></div>
+    <p class="hint">Keys 1–8 and Q R I O P trigger pads.</p>
+  </section>
+
+  <section class="card w7">
+    <h2>Beat machine</h2>
+    <div class="row">
+      <button class="btn" id="play">▶ PLAY</button>
+      <label class="k">BPM</label><input type="range" id="bpm" min="60" max="180" value="88"><span id="bpmLbl" class="k">88</span>
+      <label class="k">SWING</label><input type="range" id="swing" min="0" max="0.45" step="0.01" value="0.18">
+      <select id="pattern"><option value="boombap">Boom bap</option><option value="trap">Trap</option><option value="cyber">Cyber</option><option value="lofi">Lofi</option><option value="space">Space pulse</option><option value="clear">Clear</option></select>
+      <select id="prog">
+        <option value="Am9,Fmaj7,Dm9,E7">Am9 · Fmaj7 · Dm9 · E7 (neon rain)</option>
+        <option value="Cm9,Abmaj7,Fm9,G7">Cm9 · Abmaj7 · Fm9 · G7 (boom bap)</option>
+        <option value="F#m,Dmaj7,Bm7,C#m">F#m · Dmaj7 · Bm7 · C#m (neo-tokyo)</option>
+        <option value="Dm9,Bbmaj7,Fmaj7,Cadd9">Dm9 · B♭maj7 · Fmaj7 · Cadd9 (orbital)</option>
+        <option value="off">no chords</option>
+      </select>
+    </div>
+    <div class="seq" id="seq"></div>
+    <p class="hint">Click a step to add a hit, click again for an accent (lime), a third time to clear. The bass follows the chord roots, and the chords play on the instrument chosen in Keys.</p>
+  </section>
+
+  <section class="card w5">
+    <h2>Turntable</h2>
+    <div class="tt">
+      <canvas id="platter" width="420" height="420"></canvas>
+      <div style="flex:1;min-width:170px">
+        <div class="row"><select id="src"><option value="ahh">“Ahh” vox</option><option value="fresh">“Fresh” vox</option><option value="horn">Horn stab</option></select></div>
+        <div class="fader" id="fader">CROSSFADER · hold</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sc" data-s="baby">baby</button><button class="btn sc" data-s="chirp">chirp</button>
+          <button class="btn sc" data-s="transformer">transformer</button><button class="btn sc" data-s="flare">flare</button>
+        </div>
+        <p class="hint">Drag the record back and forth to scratch. Hold the fader (or Shift) to cut the sound. Auto buttons play the move in time with the beat.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>designed by Neural Deep Net · <a href="https://neuraldeep.net">neuraldeep.net</a> · <a href="https://github.com/NeuralDEEPnet/ndn-sound-studio">engine + Claude skill + MCP server on GitHub</a> · <a href="../">demo tracks</a></footer>
+
+<script>
+"use strict";
+// ============================================================ audio graph
+let ctx, master, comp, revSend, convolver, lofiF, analyser, recDest, scratchNode, scratchGain, pianoBus;
+const SRC_CACHE = {};
+const $ = s => document.querySelector(s);
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const NOTE = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const QUAL = {"":[0,4,7],m:[0,3,7],"7":[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],m9:[0,3,7,10,14],maj9:[0,4,7,11,14],add9:[0,4,7,14],sus2:[0,2,7],sus4:[0,5,7]};
+function chord(name, oct = 4) {
+  const m = name.match(/^([A-G])([#b]?)(.*)$/); let r = NOTE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+  return (QUAL[m[3]] || QUAL[""]).map(i => 12 * (oct + 1) + r + i);
+}
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+async function init() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+  master = ctx.createGain(); master.gain.value = 0.8;
+  lofiF = ctx.createBiquadFilter(); lofiF.type = "lowpass"; lofiF.frequency.value = 20000;
+  comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
+  convolver = ctx.createConvolver(); convolver.buffer = makeIR(2.4);
+  revSend = ctx.createGain(); revSend.gain.value = 0.25;
+  master.connect(lofiF); lofiF.connect(comp); revSend.connect(convolver); convolver.connect(lofiF);
+  comp.connect(analyser); analyser.connect(ctx.destination);
+  recDest = ctx.createMediaStreamDestination(); comp.connect(recDest);
+  // piano bus: dry strings + convolved wooden soundboard + a little room (same model as the Python engine)
+  pianoBus = ctx.createGain(); const dry = ctx.createGain(), board = ctx.createConvolver(), wet = ctx.createGain(), room = ctx.createGain();
+  board.buffer = boardIR(PIANO.body_len, PIANO.body_lp); dry.gain.value = 1 - PIANO.body; wet.gain.value = PIANO.body * 1.5; room.gain.value = PIANO.room * 2;
+  pianoBus.connect(dry); pianoBus.connect(board); board.connect(wet); dry.connect(master); wet.connect(master); wet.connect(room); room.connect(revSend);
+  await buildKit($("#kit").value); buildFx();
+  await setupScratch();
+  drawScope(); drawPlatter();
+}
+function makeIR(sec) {
+  const n = Math.floor(sec * ctx.sampleRate), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0;
+    for (let i = 0; i < n; i++) { const t = i / n; lp += (Math.random() * 2 - 1 - lp) * (0.6 - 0.45 * t); d[i] = lp * Math.pow(1 - t, 3); } }
+  return b;
+}
+function boardIR(len, lp) {
+  const n = Math.floor(len * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), a = Math.exp(-2 * Math.PI * lp / ctx.sampleRate);
+  let y = 0, hp = 0, prev = 0, e = 0; for (let i = 0; i < n; i++) { y = (1 - a) * (Math.random() * 2 - 1) + a * y; hp = 0.99 * (hp + y - prev); prev = y; d[i] = hp * Math.exp(-6.9 * i / n); e += d[i] * d[i]; }
+  const g = 1 / Math.sqrt(e || 1); for (let i = 0; i < n; i++) d[i] *= g; return b;
+}
+function out(node, rev = 0.3) { node.connect(master); if (rev) { const g = ctx.createGain(); g.gain.value = rev; node.connect(g); g.connect(revSend); } }
+function playBuf(buf, t = ctx.currentTime, gain = 1, rev = 0.15, rate = 1) {
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = gain;
+  s.connect(g); out(g, rev); s.start(t); return { s, g };
+}
+function noiseBuf(sec = 1) { const n = Math.floor(sec * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+
+// ============================================================ offline renders (drums, FX, vox)
+async function offline(sec, fn) {
+  const oc = new OfflineAudioContext(2, Math.ceil(sec * 44100), 44100); fn(oc, oc.destination); return oc.startRendering();
+}
+function oNoise(oc, sec) { const n = Math.ceil(sec * oc.sampleRate), b = oc.createBuffer(1, n, oc.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = oc.createBufferSource(); s.buffer = b; return s; }
+function env(g, t, a, peak, dec, sustain = 0.0001) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(sustain, t + a + dec); }
+const KITP = {
+  boombap: { kHi: 130, kLo: 52, kLen: .32, sn: 185, snN: 1800, crush: true },
+  trap:    { kHi: 160, kLo: 45, kLen: .9,  sn: 200, snN: 2500 },
+  cyber:   { kHi: 220, kLo: 48, kLen: .42, sn: 240, snN: 1500, dist: true },
+  space:   { kHi: 110, kLo: 42, kLen: .6,  sn: 170, snN: 3000 }
+};
+let KIT = {}, FX = {};
+function shaper(oc, amt) { const w = oc.createWaveShaper(), c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * amt) / Math.tanh(amt); } w.curve = c; return w; }
+async function buildKit(name) {
+  const p = KITP[name];
+  KIT.kick = await offline(p.kLen + .1, (oc, d) => {
+    const o = oc.createOscillator(), g = oc.createGain(), ws = shaper(oc, p.dist ? 3.5 : 2);
+    o.frequency.setValueAtTime(p.kHi, 0); o.frequency.exponentialRampToValueAtTime(p.kLo, 0.12);
+    env(g, 0, 0.002, 1, p.kLen); o.connect(g); g.connect(ws); ws.connect(d); o.start(0);
+    const n = oNoise(oc, .02), hp = oc.createBiquadFilter(), ng = oc.createGain(); hp.type = "highpass"; hp.frequency.value = 2500; env(ng, 0, .001, .3, .01); n.connect(hp); hp.connect(ng); ng.connect(d); n.start(0);
+  });
+  KIT.snare = await offline(.4, (oc, d) => {
+    const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(p.sn * 1.4, 0); o.frequency.exponentialRampToValueAtTime(p.sn, .03); env(g, 0, .001, .5, .12); o.connect(g); g.connect(d); o.start(0);
+    const n = oNoise(oc, .4), bp = oc.createBiquadFilter(), ng = oc.createGain(), ws = shaper(oc, p.dist ? 4 : 1.6); bp.type = "bandpass"; bp.frequency.value = p.snN; bp.Q.value = .6; env(ng, 0, .001, .9, .22); n.connect(bp); bp.connect(ng); ng.connect(ws); ws.connect(d); n.start(0);
+  });
+  KIT.clap = await offline(.4, (oc, d) => {
+    const n = oNoise(oc, .4), bp = oc.createBiquadFilter(), g = oc.createGain(); bp.type = "bandpass"; bp.frequency.value = 1300; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(0, 0); [0, .011, .022].forEach(t => { g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.05, t + .009); });
+    g.gain.setValueAtTime(.8, .031); g.gain.exponentialRampToValueAtTime(.001, .3); n.connect(bp); bp.connect(g); g.connect(d); n.start(0);
+  });
+  const metal = (len, open) => offline(len + .05, (oc, d) => {
+    const hp = oc.createBiquadFilter(), g = oc.createGain(); hp.type = "highpass"; hp.frequency.value = 7000; env(g, 0, .001, open ? .5 : .45, len);
+    [205.3, 304.4, 369.6, 522.7, 540, 800].forEach(f => { const o = oc.createOscillator(); o.type = "square"; o.frequency.value = f * (name === "cyber" ? 1.37 : 1); o.connect(hp); o.start(0); });
+    const n = oNoise(oc, len), ng = oc.createGain(); ng.gain.value = .5; n.connect(ng); ng.connect(hp); n.start(0); hp.connect(g); g.connect(d);
+  });
+  KIT.hat = await metal(name === "space" ? .09 : .06); KIT.ohat = await metal(.45, true);
+  KIT.rim = await offline(.08, (oc, d) => { [1700, 820].forEach((f, i) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; env(g, 0, .001, i ? .3 : .5, .04); o.connect(g); g.connect(d); o.start(0); }); });
+  KIT.perc = await offline(.15, (oc, d) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(1800, 0); o.frequency.exponentialRampToValueAtTime(900, .05); env(g, 0, .001, .5, .1); o.connect(g); g.connect(d); o.start(0); });
+  KIT.tom = await offline(.45, (oc, d) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(170, 0); o.frequency.exponentialRampToValueAtTime(105, .2); env(g, 0, .002, .9, .4); o.connect(g); g.connect(d); o.start(0); });
+  KIT.crash = await metal(1.6, true);
+}
+async function buildFx() {
+  FX.laser = await offline(.35, (oc, d) => { const o = oc.createOscillator(), g = oc.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(4000, 0); o.frequency.exponentialRampToValueAtTime(180, .28); env(g, 0, .002, .4, .3); const lp = oc.createBiquadFilter(); lp.frequency.value = 5000; o.connect(lp); lp.connect(g); g.connect(d); o.start(0); });
+  FX.riser = await offline(3.2, (oc, d) => { const n = oNoise(oc, 3.2), bp = oc.createBiquadFilter(), g = oc.createGain(); bp.type = "bandpass"; bp.Q.value = 2; bp.frequency.setValueAtTime(200, 0); bp.frequency.exponentialRampToValueAtTime(9000, 3.1); g.gain.setValueAtTime(.001, 0); g.gain.exponentialRampToValueAtTime(1, 3.1); n.connect(bp); bp.connect(g); g.connect(d); n.start(0);
+    const o = oc.createOscillator(), og = oc.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(110, 0); o.frequency.exponentialRampToValueAtTime(440, 3.1); og.gain.setValueAtTime(.001, 0); og.gain.exponentialRampToValueAtTime(.15, 3.1); o.connect(og); og.connect(d); o.start(0); });
+  FX.impact = await offline(2.5, (oc, d) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(100, 0); o.frequency.exponentialRampToValueAtTime(30, .4); env(g, 0, .003, 1, 2.2); const ws = shaper(oc, 2); o.connect(g); g.connect(ws); ws.connect(d); o.start(0);
+    const n = oNoise(oc, .6), ng = oc.createGain(), lp = oc.createBiquadFilter(); lp.frequency.value = 5000; env(ng, 0, .001, .7, .25); n.connect(lp); lp.connect(ng); ng.connect(d); n.start(0); });
+  FX.warp = await offline(3, (oc, d) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(200, 0); o.frequency.exponentialRampToValueAtTime(5000, 2.7); g.gain.setValueAtTime(.001, 0); g.gain.exponentialRampToValueAtTime(.3, 2.6); g.gain.exponentialRampToValueAtTime(.001, 2.8); o.connect(g); g.connect(d); o.start(0);
+    const n = oNoise(oc, 3), bp = oc.createBiquadFilter(), ng = oc.createGain(); bp.type = "bandpass"; bp.Q.value = 1.3; bp.frequency.setValueAtTime(200, 0); bp.frequency.exponentialRampToValueAtTime(8000, 2.8); ng.gain.setValueAtTime(.001, 0); ng.gain.linearRampToValueAtTime(.7, 1.5); ng.gain.linearRampToValueAtTime(0, 2.9); n.connect(bp); bp.connect(ng); ng.connect(d); n.start(0);
+    const b = oc.createOscillator(), bg = oc.createGain(); b.frequency.setValueAtTime(90, 2.75); b.frequency.exponentialRampToValueAtTime(30, 2.99); bg.gain.setValueAtTime(0, 0); bg.gain.setValueAtTime(1, 2.75); bg.gain.exponentialRampToValueAtTime(.001, 2.99); b.connect(bg); bg.connect(d); b.start(0); });
+  FX.beep = await offline(.2, (oc, d) => { [[880, 0], [1320, .06]].forEach(([f, t]) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(g); g.connect(d); o.start(0); }); });
+  await rebuildTransform();
+}
+async function rebuildTransform() {   // a fresh take every hit
+  FX.transform = await offline(3.4, (oc, d) => { // servos, clanks, lock — original mech morph
+    const r = rng(Date.now());
+    for (let i = 0; i < 18; i++) {
+      const t = i / 18 * 2.7 + r() * .05, kind = r();
+      if (kind < .35) { const o = oc.createOscillator(), bp = oc.createBiquadFilter(), g = oc.createGain(), f = 300 + 600 * (i / 18); o.type = "square"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (1.5 + r()), t + .3); bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 1.5; env(g, t, .02, .25, .3); o.connect(bp); bp.connect(g); g.connect(d); o.start(t); o.stop(t + .4); }
+      else { const base = 140 + r() * 380; [1, 1.41, 2.2, 3.7, 5.3, 8.1, 11.6].forEach((k, j) => { const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = base * k * (1 + r() * .05); env(g, t, .001, .25 / (1 + j * .4), .15 + r() * .3); o.connect(g); g.connect(d); o.start(t); o.stop(t + .6); });
+        const n = oNoise(oc, .03), ng = oc.createGain(), hp = oc.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2500; env(ng, t, .001, .5, .02); n.connect(hp); hp.connect(ng); ng.connect(d); n.start(t); }
+    }
+    const t = 2.85, o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(35, t + .4); env(g, t, .003, 1, .5); o.connect(g); g.connect(d); o.start(t);
+  });
+}
+
+// ============================================================ instruments
+const PIANO = {"tilt": 2.0154, "fc0": 2249.508, "fcv": 5466.5806, "B": 1.1538, "strike": 0.189, "floor": 0.522, "prompt": 0.331, "ds": 0.1553, "t2m": 5.6346, "ar": 0.3348, "det": 1.7719, "sus": 2.1235, "knock": 0.6384, "thump": 0.8923, "atk": 0.0372, "atk_t": 0.0547, "body": 0.5845, "body_len": 0.258, "body_lp": 1341.8888, "room": 0.0404}; // tuned by the engine's classifier-guided search
+const PIANO_CACHE = {};
+function pianoBuffer(midi, vel) {
+  const key = midi + ":" + Math.round(vel * 4); if (PIANO_CACHE[key]) return PIANO_CACHE[key];
+  const P = PIANO, sr = ctx.sampleRate, f0 = mtof(midi);
+  const base = Math.min(16, Math.max(.9, 12 * Math.pow(2, -(midi - 36) / 20))) * P.sus, len = Math.min(base, 7) + .3, n = Math.floor(len * sr);
+  const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0), B = 4e-5 * Math.pow(2, (midi - 48) / 14) * P.B;
+  const det = midi > 52 ? [-.45, .05, .4] : midi > 33 ? [-.25, .25] : [0], tilt = P.tilt - .7 * vel, fc = P.fc0 + P.fcv * vel, r = rng(midi * 7 + 1);
+  for (let k = 1; k <= 40; k++) {
+    const fk = f0 * k * Math.sqrt(1 + B * k * k); if (fk > sr * .42) break;
+    let amp = (P.floor + Math.abs(Math.sin(Math.PI * k * P.strike))) / Math.pow(k, tilt); amp /= 1 + Math.pow(fk / fc, 2); if (amp < 1e-5) continue;
+    const t1 = base * P.prompt / (1 + P.ds * (k - 1) * (1 + fk / 4000)), t2 = t1 * P.t2m;
+    for (let j = 0; j < det.length; j++) {
+      const w = 2 * Math.PI * fk * Math.pow(2, det[j] * P.det / 1200) / sr, ph = r() * 6.28, a1 = -6.9 / (t1 * (1 + .15 * j) * sr), a2 = -6.9 / (t2 * sr), A = amp / det.length;
+      for (let i = 0; i < n; i++) d[i] += Math.sin(w * i + ph) * A * ((1 - P.ar) * Math.exp(a1 * i) + P.ar * Math.exp(a2 * i));
+    }
+    if (fk > 1200 && P.atk) { const w = 2 * Math.PI * fk / sr, at = -1 / (P.atk_t * sr), m = Math.min(n, Math.floor(P.atk_t * 6 * sr)); for (let i = 0; i < m; i++) d[i] += Math.sin(w * i) * Math.exp(at * i) * P.atk * amp; }
+  }
+  const hn = Math.floor(.06 * sr); let lp = 0;
+  for (let i = 0; i < hn; i++) { const e = Math.exp(-i / (.035 * sr)), nz = Math.random() * 2 - 1; lp += (nz - lp) * .02; d[i] += (nz * .08 * P.knock + lp * 1.5 * P.thump) * e * vel; }
+  const a = Math.floor((.002 + .005 * (1 - vel)) * sr); for (let i = 0; i < a; i++) d[i] *= i / a;
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] *= .5 / (peak || 1) * (.4 + .6 * vel);
+  return (PIANO_CACHE[key] = buf);
+}
+const voices = {}; let sustainOn = false; const held = new Set();
+function noteOn(midi, vel = .8, t = null, dur = null, inst = $("#inst").value) {
+  t = t ?? ctx.currentTime; let v;
+  if (inst === "piano") {
+    const s = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter(); s.buffer = pianoBuffer(midi, vel); lp.frequency.value = 2000 + 9000 * vel;
+    s.connect(lp); lp.connect(g); g.connect(pianoBus); g.gain.value = 1; s.start(t); v = { stop: tt => { g.gain.setTargetAtTime(0, tt, .05); s.stop(tt + .5); } };
+  } else if (inst === "epiano") {
+    const c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), f = mtof(midi);
+    c.frequency.value = f; m.frequency.value = f; mg.gain.setValueAtTime(f * (.4 + 1.3 * vel), t); mg.gain.exponentialRampToValueAtTime(f * .12, t + .6);
+    m.connect(mg); mg.connect(c.frequency); c.connect(g); out(g, .35); env(g, t, .003, .35 * vel, 2.5, .05); c.start(t); m.start(t);
+    v = { stop: tt => { g.gain.cancelScheduledValues(tt); g.gain.setTargetAtTime(0, tt, .08); c.stop(tt + .6); m.stop(tt + .6); } };
+  } else if (inst === "pad" || inst === "lead" || inst === "pluck") {
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter(), oscs = [], f = mtof(midi);
+    const det = inst === "pad" ? [-18, -9, -3, 3, 9, 18] : [-6, 6];
+    det.forEach(c => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); oscs.push(o); });
+    if (inst === "lead") { const q = ctx.createOscillator(); q.type = "square"; q.frequency.value = f * 1.004; q.connect(lp); q.start(t); oscs.push(q); }
+    lp.type = "lowpass"; lp.Q.value = inst === "pluck" ? 6 : 1.2; lp.connect(g); out(g, inst === "pad" ? .5 : .3);
+    if (inst === "pluck") { lp.frequency.setValueAtTime(300 + 7000 * vel, t); lp.frequency.exponentialRampToValueAtTime(400, t + .25); env(g, t, .002, .16, .35, .0001); }
+    else if (inst === "pad") { lp.frequency.value = 2400; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.06, t + .35); }
+    else { lp.frequency.setValueAtTime(5000 * vel + 900, t); lp.frequency.exponentialRampToValueAtTime(1600, t + .4); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.09, t + .01); }
+    v = { stop: tt => { g.gain.cancelScheduledValues(tt); g.gain.setTargetAtTime(0, tt, inst === "pad" ? .4 : .06); oscs.forEach(o => o.stop(tt + 2)); } };
+  } else if (inst === "bell") {
+    const c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), f = mtof(midi);
+    c.frequency.value = f; m.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 3 * vel, t); mg.gain.exponentialRampToValueAtTime(f * .1, t + 1.5);
+    m.connect(mg); mg.connect(c.frequency); c.connect(g); out(g, .6); env(g, t, .002, .25 * vel, 3); c.start(t); m.start(t); c.stop(t + 4); m.stop(t + 4); v = { stop: () => {} };
+  } else { // 808
+    const o = ctx.createOscillator(), g = ctx.createGain(), ws = ctx.createWaveShaper(), f = mtof(midi), c = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * 2.2); } ws.curve = c;
+    o.frequency.setValueAtTime(f * 2.6, t); o.frequency.exponentialRampToValueAtTime(f, t + .05); o.connect(ws); ws.connect(g); out(g, .05); env(g, t, .003, .55 * vel, 1.8); o.start(t);
+    v = { stop: tt => { g.gain.cancelScheduledValues(tt); g.gain.setTargetAtTime(0, tt, .06); o.stop(tt + .5); } };
+  }
+  if (dur != null) v.stop(t + dur); return v;
+}
+
+// ============================================================ keyboard UI
+let octave = 3; const KEYMAP = "awsedftgyhujk";  // C..C, pads keep 1-8 q r i o p [ ] \
+function buildKeys() {
+  const el = $("#keys"); el.innerHTML = ""; const whites = [0, 2, 4, 5, 7, 9, 11]; const span = 2; let wi = 0; const total = 7 * span + 1;
+  for (let o = 0; o <= span; o++) for (let s = 0; s < 12; s++) {
+    if (o === span && s > 0) break; const midi = 12 * (octave + 1 + o) + s, isW = whites.includes(s);
+    const k = document.createElement("div"); k.dataset.m = midi;
+    const ki = 12 * o + s, label = KEYMAP[ki] ? KEYMAP[ki].toUpperCase() : "";
+    if (isW) { k.className = "wk"; k.textContent = label; el.appendChild(k); wi++; }
+    else { k.className = "bk"; k.textContent = label; k.style.left = (wi / total * 100 - 2.1) + "%"; el.appendChild(k); }
+  }
+  $("#octLbl").textContent = "C" + octave;
+}
+function press(midi) { if (!ctx) return; if (voices[midi]) voices[midi].stop(ctx.currentTime); voices[midi] = noteOn(midi, .78); held.add(midi); mark(midi, true); }
+function release(midi) { held.delete(midi); mark(midi, false); if (!sustainOn && voices[midi]) { voices[midi].stop(ctx.currentTime); delete voices[midi]; } }
+function mark(m, on) { const k = document.querySelector(`[data-m="${m}"]`); if (k) k.classList.toggle("down", on); }
+function setSustain(on) { sustainOn = on; $("#sustain").classList.toggle("on", on); if (!on) Object.keys(voices).forEach(m => { if (!held.has(+m)) { voices[m].stop(ctx.currentTime); delete voices[m]; } }); }
+$("#keys").addEventListener("pointerdown", e => { const m = +e.target.dataset.m; if (m) { e.target.setPointerCapture(e.pointerId); press(m); e.target.onpointerup = () => release(m); } });
+$("#octDown").onclick = () => { octave = Math.max(0, octave - 1); buildKeys(); }; $("#octUp").onclick = () => { octave = Math.min(6, octave + 1); buildKeys(); };
+$("#sustain").onclick = () => setSustain(!sustainOn);
+
+// ============================================================ pads
+const PADS = [["kick", "1"], ["snare", "2"], ["clap", "3"], ["hat", "4"], ["ohat", "5"], ["rim", "6"], ["perc", "7"], ["tom", "8"], ["crash", "q"],
+  ["laser", "r", 1], ["riser", "i", 1], ["impact", "o", 1], ["transform", "p", 1], ["warp", "[", 1], ["beep", "]", 1], ["scratch", "\\", 1]];
+function buildPads() {
+  const el = $("#pads"); el.innerHTML = "";
+  PADS.forEach(([n, k, isFx]) => { const p = document.createElement("div"); p.className = "pad" + (isFx ? " fx" : ""); p.innerHTML = `<b>${n.toUpperCase()}</b><i>${k}</i>`; p.dataset.n = n; p.onpointerdown = () => hitPad(n); el.appendChild(p); });
+}
+function hitPad(n, t = null, vel = 1) {
+  if (!ctx) return; t = t ?? ctx.currentTime;
+  if (n === "scratch") { autoScratch("transformer"); }
+  else if (n === "transform") { playBuf(FX.transform, t, .9, .3); setTimeout(rebuildTransform, 50); }
+  else if (KIT[n]) playBuf(KIT[n], t, vel * (n === "hat" || n === "ohat" ? .5 : .9), n === "snare" || n === "clap" ? .2 : .05);
+  else if (FX[n]) playBuf(FX[n], t, .8, .35);
+  const p = document.querySelector(`.pad[data-n="${n}"]`); if (p) { setTimeout(() => p.classList.add("hit"), Math.max(0, (t - ctx.currentTime) * 1000)); setTimeout(() => p.classList.remove("hit"), Math.max(0, (t - ctx.currentTime) * 1000) + 110); }
+}
+
+// ============================================================ sequencer
+const LANES = ["kick", "snare", "clap", "hat", "ohat", "perc", "bass", "chords"];
+const PAT = {
+  boombap: { kick: "x.....x...x.....", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.xg", ohat: "..............x.", bass: "x.....x...x.....", chords: "x..............." },
+  trap: { kick: "x.........x.....", clap: "........X.......", hat: "xxxxxxxxxxxxxXxx", ohat: "......x.......x.", bass: "x.........x..x..", chords: "x..............." },
+  cyber: { kick: "x...x...x...x...", clap: "....x.......x...", hat: "..x...x...x...x.", perc: "...x.......x..x.", bass: "..x...x...x...x.", chords: "x.......x......." },
+  lofi: { kick: "x......x..x.....", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.x.", bass: "x.....x.........", chords: "x..............." },
+  space: { kick: "x.......x.......", rim: "", perc: "....x.......x...", hat: "..x...x...x...x.", bass: "x...............", chords: "x..............." },
+  clear: {}
+};
+let grid = {}; LANES.forEach(l => grid[l] = Array(16).fill(0));
+function loadPattern(name) { LANES.forEach(l => { const s = (PAT[name][l] || "").padEnd(16, "."); grid[l] = [...s].map(c => c === "X" ? 2 : c === "x" ? 1 : c === "g" ? 1 : 0); }); drawGrid(); }
+function drawGrid() {
+  const el = $("#seq"); el.innerHTML = "";
+  LANES.forEach(l => { const lab = document.createElement("div"); lab.className = "lane"; lab.textContent = l; el.appendChild(lab);
+    grid[l].forEach((v, i) => { const s = document.createElement("div"); s.className = "step" + (v ? " on" : "") + (v === 2 ? " acc" : ""); s.dataset.l = l; s.dataset.i = i;
+      s.onclick = () => { grid[l][i] = (grid[l][i] + 1) % 3; drawGrid(); }; el.appendChild(s); }); });
+}
+let playing = false, step = 0, nextT = 0, bar = 0, timer = null, chordVoices = [];
+function schedule() {
+  const bpm = +$("#bpm").value, stepDur = 60 / bpm / 4, swing = +$("#swing").value;
+  while (nextT < ctx.currentTime + .12) {
+    const t = nextT + (step % 2 ? swing * stepDur : 0), prog = $("#prog").value, ch = prog === "off" ? null : prog.split(",")[bar % 4];
+    ["kick", "snare", "clap", "hat", "ohat", "perc"].forEach(l => { const v = grid[l][step]; if (v) hitPad(l, t, v === 2 ? 1 : .8); });
+    if (grid.bass[step] && ch) noteOn(chord(ch, 1)[0], grid.bass[step] === 2 ? 1 : .85, t, stepDur * 3, "808");
+    if (grid.chords[step] && ch) { const inst = $("#inst").value === "808" ? "piano" : $("#inst").value; chord(ch, 3).forEach((m, i) => noteOn(m + (i ? 12 : 0), .55, t + i * .01, stepDur * 15, inst)); }
+    const s = step; setTimeout(() => { document.querySelectorAll(".step.now").forEach(e => e.classList.remove("now")); document.querySelectorAll(`.step[data-i="${s}"]`).forEach(e => e.classList.add("now")); }, Math.max(0, (t - ctx.currentTime) * 1000));
+    nextT += stepDur; step = (step + 1) % 16; if (step === 0) bar++;
+  }
+}
+$("#play").onclick = () => { if (!ctx) return; playing = !playing; $("#play").classList.toggle("on", playing); $("#play").textContent = playing ? "■ STOP" : "▶ PLAY";
+  if (playing) { step = 0; bar = 0; nextT = ctx.currentTime + .05; timer = setInterval(schedule, 25); } else { clearInterval(timer); document.querySelectorAll(".step.now").forEach(e => e.classList.remove("now")); } };
+$("#bpm").oninput = e => $("#bpmLbl").textContent = e.target.value;
+$("#pattern").onchange = e => loadPattern(e.target.value);
+
+// ============================================================ turntable (AudioWorklet)
+const WORKLET = `class Scratch extends AudioWorkletProcessor{constructor(){super();this.buf=null;this.pos=0;this.target=0;this.port.onmessage=e=>{if(e.data.buf){this.buf=e.data.buf;}if(e.data.target!==undefined)this.target=e.data.target;if(e.data.jump!==undefined){this.pos=e.data.jump;this.target=e.data.jump;}}}
+process(i,o){const out=o[0][0];if(!this.buf){return true}const n=out.length,b=this.buf,L=b.length;for(let k=0;k<n;k++){this.pos+= (this.target-this.pos)*0.004;const p=Math.max(0,Math.min(L-2,this.pos)),i0=p|0,f=p-i0;out[k]=b[i0]*(1-f)+b[i0+1]*f;}if(o[0][1])o[0][1].set(out);return true}}
+registerProcessor('scratch',Scratch);`;
+let recPos = 0, faderOpen = true, srcLen = 1, platterAngle = 0;
+async function makeVox(kind) {
+  if (SRC_CACHE[kind]) return SRC_CACHE[kind];
+  const sec = kind === "fresh" ? .75 : .8;
+  const b = await offline(sec, (oc, d) => {
+    if (kind === "horn") { [57, 61, 64, 69].forEach(m => { const o = oc.createOscillator(), lp = oc.createBiquadFilter(), g = oc.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(m); lp.frequency.setValueAtTime(500, 0); lp.frequency.linearRampToValueAtTime(3500, .05); lp.frequency.exponentialRampToValueAtTime(900, .6); env(g, 0, .02, .2, .6); o.connect(lp); lp.connect(g); g.connect(d); o.start(0); }); return; }
+    const parts = kind === "fresh" ? [[65, .2, [[530, 1], [1840, .5], [2480, .3]]], [60, .5, [[570, 1], [840, .45], [2410, .15]]]] : [[62, .75, [[730, 1], [1090, .5], [2440, .25]]]];
+    let t0 = 0; parts.forEach(([m, len, fs]) => { const o = oc.createOscillator(), g = oc.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(m); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.6, t0 + .03); g.gain.setValueAtTime(.6, t0 + len - .05); g.gain.linearRampToValueAtTime(0, t0 + len);
+      fs.forEach(([fc, a]) => { const bp = oc.createBiquadFilter(), fg = oc.createGain(); bp.type = "bandpass"; bp.frequency.value = fc; bp.Q.value = fc / 90; fg.gain.value = a * 3; o.connect(bp); bp.connect(fg); fg.connect(g); }); g.connect(d); o.start(t0); o.stop(t0 + len); t0 += len; });
+  });
+  return (SRC_CACHE[kind] = b);
+}
+async function setupScratch() {
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+  scratchNode = new AudioWorkletNode(ctx, "scratch", { outputChannelCount: [2] }); scratchGain = ctx.createGain(); scratchGain.gain.value = 1.4;
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 120; scratchNode.connect(hp); hp.connect(scratchGain); out(scratchGain, .1);
+  await loadSrc();
+}
+async function loadSrc() { const b = await makeVox($("#src").value); const d = b.getChannelData(0); srcLen = d.length; scratchNode.port.postMessage({ buf: d.slice(), jump: 0 }); recPos = 0; }
+function setPos(p) { recPos = Math.max(0, Math.min(srcLen - 2, p)); scratchNode.port.postMessage({ target: recPos }); platterAngle = recPos / 44100 * 2 * Math.PI * 0.75; }
+function setFader(open) { faderOpen = open; scratchGain.gain.setTargetAtTime(open ? 1.4 : 0, ctx.currentTime, .002); $("#fader").classList.toggle("open", !open); }
+const platter = $("#platter"); let dragging = false, lastAng = 0;
+function angOf(e) { const r = platter.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }
+platter.addEventListener("pointerdown", e => { if (!ctx) return; dragging = true; lastAng = angOf(e); platter.setPointerCapture(e.pointerId); });
+platter.addEventListener("pointermove", e => { if (!dragging) return; let a = angOf(e), da = a - lastAng; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; lastAng = a; setPos(recPos + da / (2 * Math.PI * .75) * 44100); });
+platter.addEventListener("pointerup", () => dragging = false);
+const fader = $("#fader"); fader.onpointerdown = () => setFader(false); fader.onpointerup = fader.onpointerleave = () => setFader(true);
+$("#src").onchange = loadSrc;
+function autoScratch(style) {
+  if (!ctx) return; const bpm = +$("#bpm").value, beat = 60 / bpm, total = beat * 2, period = style === "transformer" || style === "flare" ? beat : beat / 2, depth = srcLen * .55, t0 = performance.now();
+  const tick = () => { const t = (performance.now() - t0) / 1000; if (t > total) { setFader(true); setPos(0); return; }
+    const ph = (t / period) % 1; setPos(depth * (1 - Math.cos(2 * Math.PI * ph)) / 2);
+    let open = true; if (style === "chirp") open = ph < .32 || (ph > .5 && ph < .82); if (style === "transformer") open = ((t / (beat / 8)) % 1) < .45; if (style === "flare") open = !((ph > .22 && ph < .3) || (ph > .72 && ph < .8));
+    if (open !== faderOpen) setFader(open); requestAnimationFrame(tick); };
+  tick();
+}
+document.querySelectorAll(".sc").forEach(b => b.onclick = () => autoScratch(b.dataset.s));
+
+// ============================================================ visuals
+function drawScope() {
+  const c = $("#scope"), g = c.getContext("2d"), data = new Uint8Array(analyser.fftSize), freq = new Uint8Array(analyser.frequencyBinCount);
+  const loop = () => { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; const W = c.width, H = c.height;
+    g.fillStyle = "#04050a"; g.fillRect(0, 0, W, H); analyser.getByteFrequencyData(freq);
+    const bars = 96; for (let i = 0; i < bars; i++) { const v = freq[Math.floor(Math.pow(i / bars, 2) * freq.length * .6)] / 255, h = v * H * .9; const gr = g.createLinearGradient(0, H, 0, H - h); gr.addColorStop(0, "#6a00ff"); gr.addColorStop(1, "#00e5ff"); g.fillStyle = gr; g.fillRect(i * W / bars + 1, H - h, W / bars - 2, h); }
+    analyser.getByteTimeDomainData(data); g.strokeStyle = "#f0ff4a"; g.lineWidth = 2 * devicePixelRatio; g.beginPath();
+    for (let i = 0; i < data.length; i += 4) { const x = i / data.length * W, y = data[i] / 255 * H; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    g.fillStyle = "#a78bfa"; g.font = `${10 * devicePixelRatio}px monospace`; g.fillText("NDN · LIVE", 10 * devicePixelRatio, 16 * devicePixelRatio);
+    requestAnimationFrame(loop); }; loop();
+}
+function drawPlatter() {
+  const g = platter.getContext("2d"), W = platter.width, R = W / 2;
+  const loop = () => { g.clearRect(0, 0, W, W); g.save(); g.translate(R, R); g.rotate(platterAngle);
+    g.fillStyle = "#0b0b0f"; g.beginPath(); g.arc(0, 0, R - 4, 0, 7); g.fill();
+    for (let r = R - 12; r > R * .38; r -= 6) { g.strokeStyle = r % 12 ? "#15151c" : "#1c1c26"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+    const lg = g.createLinearGradient(-R * .35, 0, R * .35, 0); lg.addColorStop(0, "#00e5ff"); lg.addColorStop(1, "#6a00ff"); g.fillStyle = lg; g.beginPath(); g.arc(0, 0, R * .34, 0, 7); g.fill();
+    g.fillStyle = "#000"; g.font = "bold 22px monospace"; g.textAlign = "center"; g.fillText("NDN", 0, -4); g.font = "11px monospace"; g.fillText("SOUND STUDIO", 0, 16);
+    g.fillStyle = "#f0ff4a"; g.fillRect(-3, -R + 8, 6, 26); g.restore();
+    if (!dragging && !playing) platterAngle += 0; requestAnimationFrame(loop); }; loop();
+}
+
+// ============================================================ global controls
+$("#vol").oninput = e => master && master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+$("#rev").oninput = e => revSend && revSend.gain.setTargetAtTime(+e.target.value, ctx.currentTime, .02);
+$("#lofi").onclick = e => { const on = e.target.classList.toggle("on"); lofiF.frequency.setTargetAtTime(on ? 3800 : 20000, ctx.currentTime, .05); };
+$("#kit").onchange = e => buildKit(e.target.value);
+let recorder = null, chunks = [];
+$("#rec").onclick = () => {
+  if (!ctx) return;
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  chunks = []; recorder = new MediaRecorder(recDest.stream); recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })); a.download = `NDN_live_session_${Date.now()}.${recorder.mimeType.includes("ogg") ? "ogg" : "webm"}`; a.click(); $("#rec").classList.remove("on"); $("#rec").textContent = "● REC"; };
+  recorder.start(); $("#rec").classList.add("on"); $("#rec").textContent = "■ STOP REC";
+};
+const PADKEYS = Object.fromEntries(PADS.map(([n, k]) => [k, n]));
+window.addEventListener("keydown", e => {
+  if (e.repeat || !ctx || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return; const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); setSustain(true); return; }
+  if (k === "shift") { setFader(false); return; }
+  if (k === "z") { octave = Math.max(0, octave - 1); buildKeys(); return; } if (k === "x") { octave = Math.min(6, octave + 1); buildKeys(); return; }
+  if (PADKEYS[k]) { hitPad(PADKEYS[k]); return; }
+  const i = KEYMAP.indexOf(k); if (i >= 0) press(12 * (octave + 1) + i);
+});
+window.addEventListener("keyup", e => { if (!ctx) return; const k = e.key.toLowerCase(); if (k === " ") setSustain(false); if (k === "shift") setFader(true); const i = KEYMAP.indexOf(k); if (i >= 0) release(12 * (octave + 1) + i); });
+
+buildKeys(); buildPads(); loadPattern("boombap");
+$("#go").onclick = async () => { $("#go").textContent = "WARMING UP…"; await init(); $("#start").remove(); };
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
 numpy>=1.24
 scipy>=1.10
 matplotlib>=3.7
-# ffmpeg (system binary) is optional — enables MP3 export
+# optional: mcp (MCP server), ffmpeg system binary (MP3 + decoding API audio)
