@@ -1,0 +1,21 @@
+{
+  "_readme": "Copy to ndnsound.providers.json (next to your spec) or ~/.ndnsound/providers.json. Keys stay in env vars: ${NAME} is read from the environment at request time.",
+
+  "my-studio-api": {
+    "url": "https://api.example.com/v1/text-to-audio",
+    "headers": { "Authorization": "Bearer ${MY_AUDIO_API_KEY}" },
+    "json": { "prompt": "{prompt}", "duration": "{seconds}", "seed": "{seed}", "format": "wav" }
+  },
+
+  "local-sound-server": {
+    "url": "http://localhost:8080/v1/sound-generation",
+    "json": { "model_id": "sound-model", "text": "{prompt}", "duration_seconds": "{seconds}" }
+  },
+
+  "async-job-api": {
+    "url": "https://api.example.com/jobs",
+    "headers": { "X-Api-Key": "${ASYNC_API_KEY}" },
+    "json": { "input": { "prompt": "{prompt}", "length_ms": "{ms}" } },
+    "poll": { "url_path": "links.status", "status_path": "state", "done": ["done"], "every": 3, "timeout": 600 }
+  }
+}

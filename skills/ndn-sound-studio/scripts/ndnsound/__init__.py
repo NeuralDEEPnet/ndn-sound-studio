@@ -2,6 +2,6 @@
 
     from ndnsound import instruments, drums, fx, song, export
 """
-from . import core, instruments, drums, fx, song, export  # noqa: F401
+from . import core, instruments, drums, fx, song, export, neural  # noqa: F401
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

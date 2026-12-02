@@ -46,8 +46,10 @@ Every track accepts: `name`, `gain` (relative, 1.0 = auto-levelled target), `pan
 | `melody` | `instrument` + either `notes`: `[[note, start_beat, dur_beats, vel?], …]` (beats counted from the track's `from_bar`) or `generate`: {`range`: [low, high], `density` 0–1, `motif_bars`, `seed`} — the motif generator lands chord tones on strong beats and answers its own phrase |
 | `fx` | `fx`: name (below), `params`, `at`: list of `[bar, beat]` (1-indexed bar, 0-indexed beat). `end_on: true` makes the sound END at that time (risers, charge-ups, warp) |
 | `ambience` | `fx`: neon_rain · space_ambience · telemetry. Spans the track's bars automatically |
+| `neural` (alias `audio`) | A sound from a connected text-to-audio API: `prompt`, `provider` (default auto, or top-level `provider`), `seconds`, `kind` sfx · music, `seed`, `options` (e.g. `{"model": "…"}`). Placement: `at`, `end_on`, `repeat_every` (bars), `fit_bars` (loop/trim to N bars), `semitones` (repitch). Auto-levelled as `fx` unless `role` says otherwise (e.g. `"role": "ambience"`) |
+| `sample` | The person's own file: `file` (any format ffmpeg reads; relative to the spec), same placement fields as `neural` |
 
-Instruments: `piano` (params: bright, pedal), `epiano`/`rhodes` (tremolo), `bell`, `pad` (color: neon · space · warm), `pluck` (reso), `lead` (vibrato), `808` (distort), `reese`, `sub`, `brass`/`horn`, `vox`/`choir` (vowel: ah · oo · eh · oh).
+Instruments: `sampler` (params: `file` or `prompt` + `provider`/`seconds`/`seed`, `root` note the sound plays at, `oneshot`, `release` — pitches any sound across the keyboard), `piano` (params: bright, pedal), `epiano`/`rhodes` (tremolo), `bell`, `pad` (color: neon · space · warm), `pluck` (reso), `lead` (vibrato), `808` (distort), `reese`, `sub`, `brass`/`horn`, `vox`/`choir` (vowel: ah · oo · eh · oh).
 
 FX names and params:
 - `scratch` — style: baby · chirp · transformer · flare · tear · stab · crab · scribble; bpm; beats; source: ahh · fresh · horn · stab; seed; intensity

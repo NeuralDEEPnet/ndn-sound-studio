@@ -295,7 +295,43 @@ def render_fx(tr, spec, clk, bars, first_bar):
     return buf, None
 
 
-RENDERERS = {"drums": render_drums, "chords": render_chords, "bass": render_bass,
+def render_audio(tr, spec, clk, bars, first_bar):
+    """Place external audio: a user's own file ("file") or a sound generated from a
+    text prompt by a connected API ("prompt" + optional "provider", "seconds", "kind")."""
+    from . import neural
+    if tr.get("file"):
+        clip = neural.load_sample(tr["file"])
+    else:
+        secs = tr.get("seconds", clk.bar * bars if tr.get("kind") == "music" else 4.0)
+        clip = neural.generate(tr["prompt"], secs, tr.get("provider", spec.get("provider", "auto")),
+                               kind=tr.get("kind", "sfx"), seed=tr.get("seed", 0), **tr.get("options", {}))
+    if tr.get("semitones"):
+        clip = neural.pitch_shift(clip, tr["semitones"])
+    if tr.get("fit_bars"):  # time-stretch-free fit: loop or trim to exactly N bars
+        L = n_samples(clk.bar * tr["fit_bars"])
+        clip = np.vstack([clip] * int(np.ceil(L / len(clip))))[:L] if len(clip) < L else clip[:L]
+    buf = np.zeros((n_samples(clk.bar * bars + 3), 2))
+    hits = tr.get("at", [[first_bar + 1, 0]])
+    if isinstance(hits[0], (int, float)):
+        hits = [hits]
+    if tr.get("repeat_every"):  # e.g. a 1-bar AI loop repeated through the section
+        hits = [[first_bar + 1 + k * tr["repeat_every"], 0] for k in range(int(np.ceil(bars / tr["repeat_every"])))]
+    for bb in hits:
+        t = (bb[0] - 1 - first_bar) * clk.bar + (bb[1] if len(bb) > 1 else 0) * clk.beat
+        if tr.get("end_on"):
+            t -= len(clip) / SR
+        if t < 0:
+            if t + len(clip) / SR <= 0:
+                continue
+            buf = place(buf, clip[n_samples(-t):], 0)
+        else:
+            buf = place(buf, clip, t)
+    return buf, None
+
+
+RENDERERS = {
+    "audio": render_audio, "neural": render_audio, "sample": render_audio,
+    "drums": render_drums, "chords": render_chords, "bass": render_bass,
              "arp": render_arp, "melody": render_melody, "fx": render_fx, "ambience": render_fx}
 
 
@@ -334,7 +370,8 @@ def render_song(spec: dict, stems: bool = False, verbose: bool = True):
 
     for i, tr, buf, fb in rendered:
         if spec.get("auto_gain", True) and tr.get("auto_gain", True):
-            role = "ambience" if tr["type"] == "ambience" else tr["type"]
+            role = tr.get("role") or ("ambience" if tr["type"] == "ambience" else
+                                      "fx" if tr["type"] in ("audio", "neural", "sample") else tr["type"])
             r = active_rms(buf)
             if r > 0:
                 buf = buf * (10 ** (ROLE_RMS_DB[role] / 20) / r)

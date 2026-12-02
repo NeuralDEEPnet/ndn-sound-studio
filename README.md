@@ -45,6 +45,35 @@ python oneshot.py fx scratch --param style=transformer --param bpm=95 -o out/
 python make_pack.py --theme cyberpunk --zip -o packs/
 ```
 
+## 🔌 Bring your own API — synthesize anything you can describe
+
+Connect your own text-to-audio key and the studio turns prompts into sounds it can mix, loop, pitch and pack, next to its built-in synths.
+
+```bash
+export ELEVENLABS_API_KEY=...        # or STABILITY_API_KEY, REPLICATE_API_TOKEN, FAL_KEY, HF_TOKEN
+python generate.py --providers                                   # what's connected
+python generate.py "heavy robot arm unfolding, hydraulic hiss" --seconds 4 -n 3
+python generate.py "dark cyberpunk lofi with rain" --kind music --seconds 30
+python generate.py "glass harp note" --as-instrument --root C5   # a playable sampler
+python make_pack.py --theme mech --ai "piston hiss" --ai "robot footstep"
+```
+
+In a track spec:
+
+```json
+{"type": "neural", "prompt": "metal door slams in a huge hangar", "seconds": 3, "at": [[5, 0]]},
+{"type": "melody", "instrument": "sampler", "params": {"prompt": "glass harp note", "root": "C5"}, "generate": {"density": 0.3}},
+{"type": "sample", "file": "my_vocal_chop.wav", "at": [[3, 2]]}
+```
+
+- **Any API, no code:** describe the request in `ndnsound.providers.json` (URL, headers with `${ENV_KEYS}`, body template with `{prompt}` `{seconds}` `{ms}` `{seed}`, optional async polling). Raw audio, audio URLs and base64 responses are all handled. See [`examples/providers.example.json`](examples/providers.example.json).
+- **Keys stay secret:** they're read only from environment variables, never from specs, CLI flags or files.
+- **Pay once:** results are cached by prompt, so re-renders don't call the API again.
+- **Always works:** with no key, the offline `synth` provider maps the prompt onto the built-in engine.
+- **Your own files:** anything ffmpeg can read can go into a track as a `sample`, or across the keyboard with the `sampler`.
+
+AI-generated layers follow the licence terms of the provider you use.
+
 ## What's inside
 
 | Module | Sounds |
@@ -53,6 +82,7 @@ python make_pack.py --theme cyberpunk --zip -o packs/
 | `drums.py` | kick, snare, clap, hats, open hat, rim, toms, crash, shaker, glitch perc, in four kits: **boombap · trap · cyber · space** |
 | `fx.py` | **scratch** (baby, chirp, transformer, flare, tear, stab, crab, scribble on a turntable model), **mech transform** (servos, gear ratchets, metal clanks, hydraulics, lock impact), robot blips, lasers (zap, blaster, charge, beam), riser/downlifter, impact, warp jump, telemetry, space ambience, neon rain, glitch, tape stop |
 | `song.py` | JSON track spec → arranged, auto gain-staged, sidechained, reverb/delay-bussed, mastered stereo mix and stems. Includes voice-led chords, arps, and a motif melody generator that lands chord tones on strong beats |
+| `neural.py` | Bring-your-own-API generation: ElevenLabs, Stability, Replicate, fal, Hugging Face, any custom HTTP API, or the offline `synth` fallback, with caching, decoding and the `sampler` |
 | `export.py` | WAV/MP3 with Neural Deep Net tags, plus the neon spectrogram card |
 
 Write your own tracks with the spec format in [`skills/ndn-sound-studio/references/spec-format.md`](skills/ndn-sound-studio/references/spec-format.md). Genre recipes are in [`sound-cookbook.md`](skills/ndn-sound-studio/references/sound-cookbook.md).

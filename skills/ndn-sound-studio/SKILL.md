@@ -17,6 +17,8 @@ Engine lives in `scripts/` (needs `numpy`, `scipy`, `matplotlib`; `ffmpeg` for M
 | One sound: a kick, a laser, a transformation, a scratch, a piano chord | **One-shot** | `python oneshot.py fx transform --seed 3 -o out/` |
 | A kit / sample pack / "sounds for my game" | **Pack** | `python make_pack.py --theme space --zip -o out/` |
 | "Show me what it can do" | **Presets** | `python render.py --list`, then `--preset <name>` |
+| A sound the synth can't make, described in words, or "use my ElevenLabs/Stability/… key" | **Your own API** | `python generate.py "prompt" --seconds 4 -n 3 -o out/` |
+| Their own audio file in a track, or played as an instrument | **Sample** | `"type": "sample", "file": …` or `"instrument": "sampler"` |
 
 Mixed asks (e.g. "a launch-video track with a robot transform at the start") are a Track with `fx` tracks inside it.
 
@@ -46,6 +48,16 @@ Make 3–4 seeds of any FX and let the person pick — variation is free and tas
 
 **Packs** (`make_pack.py`, themes: cyberpunk, space, mech, boombap, trap) are WAV-only inside the folder (drums/, fx/, oneshots/, seamless 4-bar loops/), with the MP3 preview written next to the pack. Add anything the brief asks for that the theme lacks (extra UI beeps, longer menu loop via a `loop: true` spec) with `oneshot.py`/`render.py` into the same folder before zipping.
 
+## Bring your own API (custom sounds from text)
+
+People can connect their own text-to-audio API and describe any sound; the engine pulls it in and treats it like every other sound: placed in tracks, levelled by auto gain-staging, played chromatically through the `sampler`, or added to packs (`make_pack.py --ai "prompt"`).
+
+1. **See what's connected:** `python generate.py --providers`. Built in: `elevenlabs` (ELEVENLABS_API_KEY; SFX up to 30 s, `--kind music` for songs), `stability` (STABILITY_API_KEY), `replicate` (REPLICATE_API_TOKEN, `--model owner/name`), `fal` (FAL_KEY, `--model`), `huggingface` (HF_TOKEN, `--model`), and `synth`, the offline fallback that maps the prompt onto the engine, so the workflow always runs.
+2. **Any other API, with no code:** add it to `ndnsound.providers.json` (next to the spec, in the working folder, or `~/.ndnsound/`). Template fields `{prompt}` `{seconds}` `{seconds_int}` `{ms}` `{seed}` `{kind}`, keys as `${ENV_VAR}`, optional `form` instead of `json`, optional `poll` for async job APIs. Raw-audio, audio-URL and base64 responses are all detected. Example: `examples/providers.example.json` in the repo.
+3. **Use it:** `generate.py` for one-offs and variations (`-n 3`); in a spec, `{"type": "neural", "prompt": "…", "seconds": 3, "at": [[5, 0]]}`, `"kind": "music"` + `"fit_bars": 8` for a bed, or `"repeat_every": 1` for a 1-bar loop. A melodic one-shot becomes an instrument with `{"instrument": "sampler", "params": {"prompt": "…", "root": "C5"}}` or `"params": {"file": "my_sound.wav", "root": "C4"}`.
+
+Keys handling — this matters because keys are money and secrets: keys are read only from environment variables, never put in specs, command lines, chat replies, files or commits. If someone pastes a key into chat, don't echo it back; tell them to set it as an environment variable (or in their own untracked `.env`) and suggest rotating it. Results are cached by prompt (`~/.cache/ndnsound`), so re-rendering doesn't bill again; mention cost before running large batches. If a provider errors, show its message, and offer the `synth` fallback or another connected provider. AI layers follow the provider's licence terms; say which parts of a deliverable are AI-generated and by which provider, and don't prompt them for a copyrighted song or a franchise's signature sound either.
+
 ## Branding (Neural Deep Net)
 
 Everything this studio makes is a Neural Deep Net piece: MP3s are tagged artist "Neural Deep Net", album "Neural Deep Net Sound Studio", comment "Designed by Neural Deep Net · neuraldeep.net"; cards and pack READMEs carry the same line. Keep file names prefixed `NDN_` for packs. If the person has an official logo file, place it on covers; don't invent a logo.
@@ -57,5 +69,4 @@ Never recreate a specific copyrighted song, melody, famous sample, or a franchis
 ## Going further
 
 - **Custom sounds in code:** `from ndnsound import instruments, drums, fx, core, song, export` — every function returns numpy audio; `core.place()` mixes clips on a timeline, `core.reverb/delay/sidechain/gate_pattern/bitcrush` process them, `export.write_wav/to_mp3/spectrogram_card` deliver. Prefer extending a spec over hand-mixing.
-- **Neural layers (optional):** if a Hugging Face connector is available and the person wants a texture the synth can't make (real vocals, live strings), a text-to-audio Space can generate a layer; mix it under the engine's output with `core.place()` and say which parts are AI-generated and under what model licence.
 - **Sharing:** the engine and presets are open source at github.com/NeuralDEEPnet/ndn-sound-studio.

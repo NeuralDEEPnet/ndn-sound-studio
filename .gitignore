@@ -7,3 +7,5 @@ packs/
 *-workspace/
 evals/results/
 .DS_Store
+.env
+ndnsound.providers.local.json

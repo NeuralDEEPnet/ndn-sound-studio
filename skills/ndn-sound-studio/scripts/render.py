@@ -43,6 +43,7 @@ def main():
         return
     path = a.spec or os.path.join(PRESET_DIR, f"{a.preset}.json")
     spec = json.load(open(path))
+    os.environ.setdefault("NDNSOUND_SPEC_DIR", os.path.dirname(os.path.abspath(path)))
     if a.seed is not None:
         spec["seed"] = a.seed
     if a.bpm:

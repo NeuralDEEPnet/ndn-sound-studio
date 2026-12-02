@@ -234,7 +234,48 @@ def vox(midi, dur, vel=0.8, vowel="ah"):
     return out * adsr(n, 0.04, 0.2, 0.85, 0.15, gate=dur) * 0.7 * vel
 
 
+# --------------------------------------------------------------------------
+# Sampler — play ANY sound chromatically: your own file, or one generated from
+# a text prompt through a connected API (see neural.py)
+# --------------------------------------------------------------------------
+_sources: dict = {}
+
+
+def _sample_source(file=None, prompt=None, provider="auto", seconds=2.0, seed=0, kind="sfx"):
+    key = (file, prompt, provider, seconds, seed, kind)
+    if key not in _sources:
+        from . import neural
+        if file:
+            x = neural.load_sample(file)
+        elif prompt:
+            x = neural.generate(prompt, seconds, provider, kind=kind, seed=seed)
+        else:
+            raise ValueError("sampler needs params.file or params.prompt")
+        _sources[key] = x.mean(axis=1)
+    return _sources[key]
+
+
+@_cached
+def sampler(midi, dur, vel=0.8, file=None, prompt=None, provider="auto", root="C4", seconds=2.0,
+            seed=0, kind="sfx", release=0.15, oneshot=False):
+    """Pitch a sample across the keyboard. root = the note the sample sounds at.
+    oneshot=True plays the whole sample regardless of note length (drums, hits)."""
+    from . import neural
+    src = _sample_source(file, prompt, provider, seconds, seed, kind)
+    x = neural.pitch_shift(np.stack([src, src], axis=1), midi - neural.root_midi(root))[:, 0]
+    if not oneshot:
+        g = n_samples(dur)
+        r = n_samples(release)
+        x = x[: g + r].copy()
+        if len(x) > g:
+            x[g:] *= np.linspace(1, 0, len(x) - g)
+    a = min(len(x), n_samples(0.002))
+    x[:a] *= np.linspace(0, 1, a)
+    return x * vel
+
+
 INSTRUMENTS = {
+    "sampler": sampler,
     "piano": piano, "epiano": epiano, "rhodes": epiano, "bell": bell, "pad": pad,
     "pluck": pluck, "lead": lead, "808": bass808, "bass808": bass808, "reese": reese,
     "sub": sub, "brass": brass, "horn": brass, "vox": vox, "choir": vox,

@@ -49,6 +49,10 @@ def main():
     ap.add_argument("-o", "--out", default="packs")
     ap.add_argument("--zip", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--ai", action="append", default=[], metavar="PROMPT",
+                    help="add a sound generated from this prompt via your connected API (repeatable)")
+    ap.add_argument("--ai-seconds", type=float, default=3.0)
+    ap.add_argument("--provider", default="auto")
     a = ap.parse_args()
     th = THEMES[a.theme]
     root = os.path.join(a.out, f"NDN_{a.theme}_pack")
@@ -69,6 +73,16 @@ def main():
         m = core.note_to_midi(note)
         x = core.soft_limit(core.to_stereo(ins.INSTRUMENTS[inst](m, 1.5, 0.85)), -1.0, 1.05)
         files.append(export.write_wav(os.path.join(root, "oneshots", f"NDN_{a.theme}_{inst}_{note.replace('#', 's')}.wav"), x))
+
+    prov = None
+    if a.ai:
+        from ndnsound import neural
+        prov = neural.pick_provider(a.provider)
+        for i, prompt in enumerate(a.ai):
+            x = core.soft_limit(neural.generate(prompt, a.ai_seconds, prov, seed=a.seed + i), -1.0, 1.05)
+            name = "".join(c.lower() if c.isalnum() else "_" for c in prompt).strip("_")[:40]
+            files.append(export.write_wav(os.path.join(root, "ai", f"NDN_{a.theme}_ai_{name}.wav"), x))
+        print(f"  + {len(a.ai)} AI sounds via {prov}")
 
     spec = json.load(open(os.path.join(HERE, "..", "presets", f"{th['preset']}.json")))
     spec["seed"] = spec.get("seed", 0) + a.seed
@@ -96,7 +110,11 @@ def main():
         f.write(f"designed by Neural Deep Net · neuraldeep.net\n\n")
         f.write(f"Tempo {spec['bpm']} BPM · Key {spec.get('key')} {spec.get('scale')}\n")
         f.write("All sounds are synthesized from scratch by the NDN Sound Studio engine —\n")
-        f.write("no third-party samples. Royalty-free for your productions.\n\n")
+        f.write("no third-party samples. Royalty-free for your productions.\n")
+        if a.ai and prov != "synth":
+            f.write("Files in ai/ were generated through a connected text-to-audio API; their\n")
+            f.write("usage rights follow that provider's terms.\n")
+        f.write("\n")
         for p in files:
             f.write(os.path.relpath(p, root) + "\n")
     print(f"✓ {len(files)} files in {root}")
