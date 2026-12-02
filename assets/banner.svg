@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05060a"/><stop offset="1" stop-color="#140a33"/></linearGradient>
+    <linearGradient id="neon" x1="0" x2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="0.5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0ff4a"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <g opacity="0.08" stroke="#00e5ff">
+    <path d="M0 240 H1200 M0 270 H1200 M0 210 H1200"/>
+  </g>
+  <g fill="url(#neon)" filter="url(#glow)">
+    <!-- equalizer bars -->
+    <rect x="860" y="150" width="14" height="80" rx="3"/><rect x="882" y="110" width="14" height="120" rx="3"/>
+    <rect x="904" y="70" width="14" height="160" rx="3"/><rect x="926" y="120" width="14" height="110" rx="3"/>
+    <rect x="948" y="90" width="14" height="140" rx="3"/><rect x="970" y="140" width="14" height="90" rx="3"/>
+    <rect x="992" y="60" width="14" height="170" rx="3"/><rect x="1014" y="100" width="14" height="130" rx="3"/>
+    <rect x="1036" y="130" width="14" height="100" rx="3"/><rect x="1058" y="80" width="14" height="150" rx="3"/>
+    <rect x="1080" y="160" width="14" height="70" rx="3"/><rect x="1102" y="120" width="14" height="110" rx="3"/>
+  </g>
+  <path d="M60 205 C 140 150, 200 260, 280 205 S 420 150, 500 205 S 640 260, 720 205 S 800 170, 840 205" fill="none" stroke="#00e5ff" stroke-width="3" filter="url(#glow)" opacity="0.8"/>
+  <text x="60" y="105" font-family="JetBrains Mono, Menlo, monospace" font-size="54" font-weight="700" fill="#ffffff" letter-spacing="3">NEURAL DEEP NET</text>
+  <text x="62" y="150" font-family="JetBrains Mono, Menlo, monospace" font-size="30" fill="#00e5ff" letter-spacing="10">SOUND STUDIO</text>
+  <text x="62" y="270" font-family="JetBrains Mono, Menlo, monospace" font-size="14" fill="#8b8fa8" letter-spacing="2">PIANO · BEATS · SCRATCH · CYBERPUNK · MECH · SPACE — designed by Neural Deep Net</text>
+</svg>

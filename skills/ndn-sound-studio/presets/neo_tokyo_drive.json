@@ -1,0 +1,117 @@
+{
+ "title": "Neo-Tokyo Drive",
+ "description": "Cyberpunk synthwave: sidechained pluck arps, neon pads, reese, hirajoshi lead",
+ "genre": "Cyberpunk Synthwave",
+ "bpm": 112,
+ "swing": 0.0,
+ "key": "F#",
+ "scale": "hirajoshi",
+ "bars": 16,
+ "seed": 12,
+ "progression": [
+  "F#m",
+  "Dmaj7",
+  "Bm7",
+  "C#m"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "neon_rain",
+   "type": "ambience",
+   "to_bar": 4,
+   "gain": 0.4,
+   "fx": "neon_rain"
+  },
+  {
+   "name": "pads",
+   "type": "chords",
+   "instrument": "pad",
+   "octave": 4,
+   "rhythm": "sustain",
+   "vel": 0.7,
+   "params": {
+    "color": "neon"
+   },
+   "sidechain": 0.6,
+   "reverb": 0.4,
+   "gain": 0.9
+  },
+  {
+   "name": "arp",
+   "type": "arp",
+   "instrument": "pluck",
+   "octave": 4,
+   "rate": 16,
+   "mode": "updown",
+   "octaves": 2,
+   "vel": 0.7,
+   "delay": 0.35,
+   "sidechain": 0.45,
+   "gain": 0.6,
+   "pan": -0.15
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "cyber",
+   "from_bar": 5,
+   "pattern": {
+    "kick": "x...x...x...x...",
+    "clap": "....x.......x...",
+    "hat": "..x...x...x...x.",
+    "ohat": "......x.......x."
+   },
+   "gain": 0.9
+  },
+  {
+   "name": "bass",
+   "type": "bass",
+   "instrument": "reese",
+   "octave": 1,
+   "from_bar": 5,
+   "pattern": "..x...x...x...x.",
+   "gain": 0.75
+  },
+  {
+   "name": "lead",
+   "type": "melody",
+   "instrument": "lead",
+   "from_bar": 9,
+   "generate": {
+    "range": [
+     "F#4",
+     "F#5"
+    ],
+    "density": 0.4,
+    "motif_bars": 2,
+    "seed": 4
+   },
+   "gain": 0.5,
+   "delay": 0.3,
+   "reverb": 0.3
+  },
+  {
+   "name": "laser",
+   "type": "fx",
+   "params": {
+    "kind": "charge"
+   },
+   "at": [
+    [
+     5,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.5,
+   "fx": "laser"
+  }
+ ],
+ "master": {
+  "reverb_seconds": 2.6,
+  "delay_time": 0.75,
+  "delay_feedback": 0.4,
+  "glue": 1.4
+ }
+}

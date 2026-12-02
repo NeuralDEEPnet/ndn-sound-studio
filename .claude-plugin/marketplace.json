@@ -1,0 +1,12 @@
+{
+  "name": "neuraldeep-sound",
+  "owner": { "name": "Neural Deep Network Ltd", "url": "https://neuraldeep.net" },
+  "plugins": [
+    {
+      "name": "ndn-sound-studio",
+      "source": "./",
+      "description": "Original music & sound design: piano, beats, scratches, cyberpunk, mech and space sounds as WAV/MP3.",
+      "version": "1.0.0"
+    }
+  ]
+}

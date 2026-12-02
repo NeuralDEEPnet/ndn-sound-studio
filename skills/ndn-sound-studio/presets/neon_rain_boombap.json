@@ -1,0 +1,126 @@
+{
+ "title": "Neon Rain",
+ "description": "Cyberpunk lofi hip-hop: dusty piano, boom-bap swing, rain, scratches",
+ "genre": "Lofi Hip-Hop / Cyberpunk",
+ "bpm": 88,
+ "swing": 0.18,
+ "key": "A",
+ "scale": "minor",
+ "bars": 16,
+ "seed": 3,
+ "progression": [
+  "Am9",
+  "Fmaj7",
+  "Dm9",
+  "E7"
+ ],
+ "bars_per_chord": 1,
+ "tracks": [
+  {
+   "name": "neon_rain",
+   "type": "ambience",
+   "gain": 0.3,
+   "fx": "neon_rain"
+  },
+  {
+   "name": "keys",
+   "type": "chords",
+   "instrument": "piano",
+   "octave": 4,
+   "rhythm": "sustain",
+   "vel": 0.62,
+   "reverb": 0.35,
+   "gain": 1.0,
+   "sidechain": 0.15
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "boombap",
+   "from_bar": 3,
+   "pattern": {
+    "kick": "x.....x...x.....|x.....x..x..x...",
+    "snare": "....x.......x...",
+    "hat": "x.x.x.x.x.x.x.xg",
+    "ohat": "..............x."
+   },
+   "fill": {
+    "snare": "....x.......x.gx",
+    "kick": "x.....x...x.x..."
+   },
+   "fill_every": 4,
+   "gain": 0.95,
+   "reverb": 0.08
+  },
+  {
+   "name": "bass",
+   "type": "bass",
+   "instrument": "sub",
+   "octave": 2,
+   "from_bar": 3,
+   "pattern": "x.....x...x.....",
+   "gain": 0.9
+  },
+  {
+   "name": "bell",
+   "type": "melody",
+   "instrument": "bell",
+   "from_bar": 5,
+   "generate": {
+    "range": [
+     "E5",
+     "E6"
+    ],
+    "density": 0.22,
+    "motif_bars": 2,
+    "seed": 11
+   },
+   "gain": 0.55,
+   "reverb": 0.5,
+   "delay": 0.35,
+   "pan": 0.3
+  },
+  {
+   "name": "scratch",
+   "type": "fx",
+   "params": {
+    "style": "chirp",
+    "beats": 2,
+    "source": "ahh"
+   },
+   "at": [
+    [
+     8,
+     2
+    ]
+   ],
+   "gain": 0.7,
+   "reverb": 0.15,
+   "fx": "scratch"
+  },
+  {
+   "name": "scratch",
+   "type": "fx",
+   "params": {
+    "style": "transformer",
+    "beats": 2,
+    "source": "fresh"
+   },
+   "at": [
+    [
+     16,
+     2
+    ]
+   ],
+   "gain": 0.7,
+   "reverb": 0.15,
+   "fx": "scratch"
+  }
+ ],
+ "master": {
+  "lofi": 0.45,
+  "vinyl": 0.35,
+  "reverb_seconds": 2.2,
+  "delay_time": 0.75
+ }
+}

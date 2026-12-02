@@ -1,0 +1,104 @@
+{
+ "title": "Turntable Session",
+ "description": "Golden-era hip-hop: piano loop, horn stabs, boom-bap, a full scratch routine",
+ "genre": "Boom Bap Hip-Hop",
+ "bpm": 92,
+ "swing": 0.22,
+ "key": "C",
+ "scale": "minor",
+ "bars": 16,
+ "seed": 2,
+ "progression": [
+  "Cm9",
+  "Abmaj7",
+  "Fm9",
+  "G7"
+ ],
+ "bars_per_chord": 1,
+ "tracks": [
+  {
+   "name": "piano",
+   "type": "chords",
+   "instrument": "piano",
+   "octave": 4,
+   "rhythm": "x.....x...x.....",
+   "vel": 0.75,
+   "reverb": 0.2,
+   "gain": 1.0
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "boombap",
+   "pattern": {
+    "kick": "x.........x.....|x......x..x.....",
+    "snare": "....x.......x...",
+    "hat": "x.x.x.x.x.x.x.x.",
+    "rim": "..........g....."
+   },
+   "fill": {
+    "kick": "x.........x..x.x",
+    "snare": "....x.......x.xx"
+   },
+   "fill_every": 4,
+   "gain": 1.0
+  },
+  {
+   "name": "bass",
+   "type": "bass",
+   "instrument": "808",
+   "octave": 1,
+   "pattern": "x.........x.....",
+   "params": {
+    "distort": 0.6
+   },
+   "gain": 0.75
+  },
+  {
+   "name": "horns",
+   "type": "chords",
+   "instrument": "brass",
+   "octave": 4,
+   "from_bar": 5,
+   "to_bar": 8,
+   "rhythm": "x...............",
+   "vel": 0.95,
+   "voicing": "close",
+   "gain": 0.6,
+   "reverb": 0.3
+  },
+  {
+   "name": "scratch_routine",
+   "type": "fx",
+   "params": {
+    "styles": [
+     "baby",
+     "chirp",
+     "flare",
+     "transformer",
+     "tear",
+     "crab",
+     "scribble",
+     "stab"
+    ],
+    "beats_each": 4,
+    "source": "ahh"
+   },
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "gain": 0.75,
+   "reverb": 0.12,
+   "fx": "scratch_routine"
+  }
+ ],
+ "master": {
+  "lofi": 0.25,
+  "vinyl": 0.25,
+  "tape_stop": true,
+  "tape_stop_seconds": 1.2
+ }
+}

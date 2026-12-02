@@ -1,0 +1,80 @@
+{
+ "title": "Midnight Keys",
+ "description": "Piano trap: emotional grand piano, sliding 808s, rolling hats",
+ "genre": "Trap / Piano",
+ "bpm": 140,
+ "swing": 0.0,
+ "key": "C#",
+ "scale": "minor",
+ "bars": 16,
+ "seed": 9,
+ "progression": [
+  "C#m",
+  "Amaj7",
+  "E",
+  "B"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "chords",
+   "type": "chords",
+   "instrument": "piano",
+   "octave": 3,
+   "rhythm": "sustain",
+   "vel": 0.55,
+   "reverb": 0.45,
+   "gain": 0.9
+  },
+  {
+   "name": "topline",
+   "type": "melody",
+   "instrument": "piano",
+   "generate": {
+    "range": [
+     "G#4",
+     "C#6"
+    ],
+    "density": 0.3,
+    "motif_bars": 2,
+    "seed": 14
+   },
+   "gain": 0.85,
+   "reverb": 0.45,
+   "delay": 0.2
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "trap",
+   "from_bar": 5,
+   "pattern": {
+    "kick": "x.........x.....|x......x..x..x..",
+    "clap": "........x.......",
+    "hat": "x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.x.x.x.x.xxxxxxxx",
+    "ohat": "..............x."
+   },
+   "gain": 0.95
+  },
+  {
+   "name": "808",
+   "type": "bass",
+   "instrument": "808",
+   "octave": 1,
+   "from_bar": 5,
+   "pattern": "x.........x.....|x......x..x.....",
+   "notes": [
+    0,
+    0,
+    7,
+    12
+   ],
+   "gain": 0.9
+  }
+ ],
+ "master": {
+  "reverb_seconds": 2.8,
+  "delay_time": 0.75,
+  "glue": 1.4
+ }
+}

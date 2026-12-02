@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: space-game-sample-pack
+expected_outcome: |
+  A zip sample pack of WAVs: kick, snare, hats, sci-fi FX including warp and beeps, and a menu ambient loop.

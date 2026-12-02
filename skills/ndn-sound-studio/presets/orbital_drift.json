@@ -1,0 +1,100 @@
+{
+ "title": "Orbital Drift",
+ "description": "Deep-space ambient: shimmer pads, glass bells, telemetry, soft pulse",
+ "genre": "Space Ambient",
+ "bpm": 72,
+ "swing": 0.0,
+ "key": "D",
+ "scale": "dorian",
+ "bars": 16,
+ "seed": 7,
+ "progression": [
+  "Dm9",
+  "Bbmaj7",
+  "Fmaj7",
+  "Cadd9"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "space_ambience",
+   "type": "ambience",
+   "gain": 0.7,
+   "fx": "space_ambience"
+  },
+  {
+   "name": "rhodes",
+   "type": "chords",
+   "instrument": "epiano",
+   "octave": 4,
+   "rhythm": "sustain",
+   "vel": 0.5,
+   "reverb": 0.6,
+   "gain": 0.8,
+   "chorus": 0.4
+  },
+  {
+   "name": "bells",
+   "type": "melody",
+   "instrument": "bell",
+   "from_bar": 5,
+   "generate": {
+    "range": [
+     "A5",
+     "D7"
+    ],
+    "density": 0.18,
+    "motif_bars": 4,
+    "seed": 21
+   },
+   "gain": 0.6,
+   "reverb": 0.8,
+   "delay": 0.5,
+   "pan": -0.25
+  },
+  {
+   "name": "pulse",
+   "type": "drums",
+   "kit": "space",
+   "from_bar": 9,
+   "pattern": {
+    "kick": "x.......x.......",
+    "rim": "....x.......x...",
+    "shaker": "..x...x...x...x."
+   },
+   "gain": 0.75,
+   "reverb": 0.3
+  },
+  {
+   "name": "sub",
+   "type": "bass",
+   "instrument": "sub",
+   "octave": 1,
+   "from_bar": 9,
+   "pattern": "x...............",
+   "gain": 0.8
+  },
+  {
+   "name": "warp",
+   "type": "fx",
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.5,
+   "reverb": 0.4,
+   "fx": "warp"
+  }
+ ],
+ "master": {
+  "reverb_seconds": 4.5,
+  "reverb_damp": 4500,
+  "shimmer": true,
+  "delay_time": 1.5,
+  "delay_feedback": 0.55
+ },
+ "tail": 5
+}

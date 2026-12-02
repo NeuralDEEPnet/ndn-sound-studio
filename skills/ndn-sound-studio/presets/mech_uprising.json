@@ -1,0 +1,165 @@
+{
+ "title": "Mech Uprising",
+ "description": "Robot-transformation trailer beat: servo/clank intro, reese, half-time cyber drums, brass",
+ "genre": "Cinematic Trap / Cyberpunk",
+ "bpm": 140,
+ "swing": 0.0,
+ "key": "E",
+ "scale": "phrygian",
+ "bars": 16,
+ "seed": 5,
+ "progression": [
+  "Em",
+  "Em",
+  "C",
+  "D"
+ ],
+ "bars_per_chord": 2,
+ "tracks": [
+  {
+   "name": "transform",
+   "type": "fx",
+   "params": {
+    "seconds": 3.2,
+    "seed": 3,
+    "direction": "up"
+   },
+   "at": [
+    [
+     1,
+     0
+    ]
+   ],
+   "gain": 0.9,
+   "fx": "transform"
+  },
+  {
+   "name": "impact",
+   "type": "fx",
+   "at": [
+    [
+     3,
+     0
+    ]
+   ],
+   "gain": 0.9,
+   "fx": "impact"
+  },
+  {
+   "name": "riser",
+   "type": "fx",
+   "params": {
+    "seconds": 3.4
+   },
+   "at": [
+    [
+     9,
+     0
+    ]
+   ],
+   "end_on": true,
+   "gain": 0.5,
+   "fx": "riser"
+  },
+  {
+   "name": "drums",
+   "type": "drums",
+   "kit": "cyber",
+   "from_bar": 3,
+   "pattern": {
+    "kick": "x.........x.....|x.....x...x..x..",
+    "snare": "........X.......",
+    "hat": "x.x.x.x.x.x.x.x.|x.x.x.x.x.xxx.x.",
+    "perc": "...x.......x..x."
+   },
+   "fill": {
+    "snare": "........X...x.xx"
+   },
+   "fill_every": 4,
+   "gain": 0.95
+  },
+  {
+   "name": "reese",
+   "type": "bass",
+   "instrument": "reese",
+   "octave": 1,
+   "from_bar": 3,
+   "pattern": "x.......x.....x.",
+   "gain": 0.85
+  },
+  {
+   "name": "brass",
+   "type": "chords",
+   "instrument": "brass",
+   "octave": 3,
+   "from_bar": 5,
+   "rhythm": "stabs:X.......x.x.....",
+   "vel": 0.9,
+   "voicing": "close",
+   "gain": 0.7,
+   "reverb": 0.3
+  },
+  {
+   "name": "lead",
+   "type": "melody",
+   "instrument": "lead",
+   "from_bar": 9,
+   "generate": {
+    "range": [
+     "E4",
+     "E5"
+    ],
+    "density": 0.35,
+    "motif_bars": 2,
+    "seed": 8
+   },
+   "gain": 0.55,
+   "delay": 0.25,
+   "reverb": 0.25,
+   "sidechain": 0.3
+  },
+  {
+   "name": "robot_blips",
+   "type": "fx",
+   "params": {
+    "seconds": 1.6
+   },
+   "at": [
+    [
+     8,
+     2
+    ],
+    [
+     16,
+     2
+    ]
+   ],
+   "gain": 0.6,
+   "pan": 0.4,
+   "fx": "robot_blips"
+  },
+  {
+   "name": "transform",
+   "type": "fx",
+   "params": {
+    "seconds": 2.5,
+    "seed": 9,
+    "direction": "down"
+   },
+   "at": [
+    [
+     16,
+     0
+    ]
+   ],
+   "gain": 0.7,
+   "fx": "transform"
+  }
+ ],
+ "master": {
+  "glitch": 0.25,
+  "reverb_seconds": 2.0,
+  "delay_time": 0.5,
+  "glue": 1.6
+ }
+}
